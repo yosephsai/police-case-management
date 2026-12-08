@@ -31,21 +31,32 @@ class Totp
 
     public static function verify(string $secret, string $code, int $window = 1, ?int $timestamp = null): bool
     {
+        return self::matchingTimestep($secret, $code, $window, $timestamp) !== null;
+    }
+
+    /**
+     * Return the 30-second time step the code belongs to, or null if it is not
+     * valid. Callers use the step to refuse a code that was already used.
+     */
+    public static function matchingTimestep(string $secret, string $code, int $window = 1, ?int $timestamp = null): ?int
+    {
         $code = preg_replace('/\s+/', '', $code) ?? '';
 
         if (! preg_match('/^\d{6}$/', $code)) {
-            return false;
+            return null;
         }
 
         $now = $timestamp ?? time();
 
         for ($i = -$window; $i <= $window; $i++) {
-            if (hash_equals(self::code($secret, $now + ($i * 30)), $code)) {
-                return true;
+            $time = $now + ($i * 30);
+
+            if (hash_equals(self::code($secret, $time), $code)) {
+                return intdiv($time, 30);
             }
         }
 
-        return false;
+        return null;
     }
 
     public static function otpauthUrl(string $issuer, string $account, string $secret): string

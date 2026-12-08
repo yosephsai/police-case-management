@@ -28,7 +28,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(6)->by($request->session()->getId());
+            // Key by the pending user, not the session: a fresh session would
+            // otherwise reset the counter and allow unlimited code guessing.
+            $key = $request->session()->get('two_factor.user_id') ?? $request->ip();
+
+            return Limit::perMinute(6)->by('two-factor|' . $key);
         });
 
         foreach (array_keys(config('permissions.permissions', [])) as $permission) {

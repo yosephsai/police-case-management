@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,7 +21,9 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
 
             if (! $user->is_active) {
@@ -36,7 +40,7 @@ class AuthController extends Controller
                 Auth::logout();
 
                 $request->session()->put('two_factor.user_id', $user->id);
-                $request->session()->put('two_factor.remember', $request->boolean('remember'));
+                $request->session()->put('two_factor.remember', $remember);
                 $request->session()->regenerate();
 
                 return redirect()->route('two-factor.challenge');
@@ -44,8 +48,16 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
+            $this->audit($user->id, 'auth.login', 'Signed in.');
+
             return redirect()->intended(route('dashboard'));
         }
+
+        $this->audit(
+            User::where('email', $credentials['email'])->value('id'),
+            'auth.login_failed',
+            'Failed sign-in attempt.'
+        );
 
         return back()->withErrors([
             'email' => 'The provided login details are incorrect.',
@@ -54,11 +66,26 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if ($request->user()) {
+            $this->audit($request->user()->id, 'auth.logout', 'Signed out.');
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    private function audit(?int $userId, string $action, string $details): void
+    {
+        AuditLog::create([
+            'user_id' => $userId,
+            'action' => $action,
+            'table_name' => $userId ? 'users' : null,
+            'record_id' => $userId,
+            'details' => $details,
+        ]);
     }
 }

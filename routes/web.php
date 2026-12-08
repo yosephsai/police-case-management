@@ -22,6 +22,7 @@ use App\Http\Controllers\TwoFactorController;
 use App\Models\User;
 
 Route::get('/', [AuthController::class, 'showLogin'])
+    ->middleware('guest')
     ->name('login');
 
 Route::post('/locale', [LocaleController::class, 'update'])

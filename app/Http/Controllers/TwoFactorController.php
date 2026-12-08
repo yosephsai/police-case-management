@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class TwoFactorController extends Controller
@@ -157,7 +158,12 @@ class TwoFactorController extends Controller
         }
 
         $code = trim((string) $request->input('code'));
-        $valid = Totp::verify($user->two_factor_secret, $code);
+        $step = Totp::matchingTimestep($user->two_factor_secret, $code);
+
+        // A TOTP code stays valid for up to 90 seconds; remember each used
+        // step so an observed code cannot be replayed within that window.
+        $valid = $step !== null
+            && Cache::add('two-factor-used:' . $user->id . ':' . $step, true, now()->addMinutes(3));
         $usedRecoveryCode = false;
 
         if (! $valid) {
