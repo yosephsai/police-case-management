@@ -136,6 +136,9 @@
                             <th scope="col">Investigator</th>
                             <th scope="col">Role</th>
                             <th scope="col">Assigned At</th>
+                            @can('assign-cases')
+                                <th scope="col" class="text-right">Action</th>
+                            @endcan
                         </tr>
                     </thead>
                     <tbody>
@@ -144,6 +147,20 @@
                                 <td>{{ $assignment->user?->name ?? 'Unknown' }}</td>
                                 <td>{{ ucfirst($assignment->role) }}</td>
                                 <td class="nowrap">{{ $assignment->assigned_at }}</td>
+                                @can('assign-cases')
+                                    <td class="text-right">
+                                        <form method="POST"
+                                              action="{{ route('case-assignments.destroy', [$case, $assignment]) }}"
+                                              data-confirm="Unassign {{ $assignment->user?->name ?? 'this officer' }} from case {{ $case->case_number }}? This action will be recorded in the audit log."
+                                              data-confirm-title="Unassign Officer"
+                                              data-confirm-ok="Unassign"
+                                              data-confirm-variant="danger">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn--danger btn--sm">Unassign Officer</button>
+                                        </form>
+                                    </td>
+                                @endcan
                             </tr>
                         @endforeach
                     </tbody>
@@ -261,6 +278,7 @@
             @php
                 $ext = $evidence->attachment_path ? strtolower(pathinfo($evidence->attachment_path, PATHINFO_EXTENSION)) : '';
                 $isImageAttachment = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+                $isPdfAttachment = $ext === 'pdf';
             @endphp
             <div class="evidence-item">
                 <div class="evidence-item-header">
@@ -275,7 +293,7 @@
                     <div class="evidence-meta-grid">
                         <span><strong>Storage:</strong> {{ $evidence->storage_location ?? 'Not recorded' }}</span>
                         <span><strong>Recorded by:</strong> {{ $evidence->user?->name ?? 'Unknown' }}</span>
-                        @if($evidence->attachment_path && ! $isImageAttachment)
+                        @if($evidence->attachment_path && ! $isImageAttachment && ! $isPdfAttachment)
                             <a href="{{ route('evidences.attachment', $evidence) }}" class="btn btn--outline btn--sm">
                                 @include('partials.icon', ['name' => 'download'])
                                 Download attachment
@@ -305,6 +323,34 @@
                                     </a>
                                 </div>
                             </div>
+                        </div>
+                    @elseif($evidence->attachment_path && $isPdfAttachment)
+                        <div class="evidence-preview evidence-preview--pdf">
+                            <div class="evidence-preview-pdf-header">
+                                <strong>PDF document preview</strong>
+                                <div class="row-actions">
+                                    <button type="button"
+                                            class="btn btn--outline btn--sm"
+                                            data-toggle-preview="pdf-preview-{{ $evidence->id }}"
+                                            aria-controls="pdf-preview-{{ $evidence->id }}"
+                                            aria-expanded="true">
+                                        Hide Preview
+                                    </button>
+                                    <a href="{{ route('evidences.attachment', ['evidence' => $evidence, 'inline' => 1]) }}"
+                                       target="_blank" rel="noopener" class="btn btn--outline btn--sm">
+                                        @include('partials.icon', ['name' => 'view'])
+                                        Open Full View
+                                    </a>
+                                    <a href="{{ route('evidences.attachment', $evidence) }}" class="btn btn--outline btn--sm">
+                                        @include('partials.icon', ['name' => 'download'])
+                                        Download PDF
+                                    </a>
+                                </div>
+                            </div>
+                            <iframe id="pdf-preview-{{ $evidence->id }}"
+                                    src="{{ route('evidences.attachment', ['evidence' => $evidence, 'inline' => 1]) }}"
+                                    title="PDF preview for {{ $evidence->evidence_number }}"
+                                    class="evidence-preview-pdf"></iframe>
                         </div>
                     @endif
 

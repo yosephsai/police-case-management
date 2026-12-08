@@ -18,24 +18,27 @@
 <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
-    <div class="auth-theme-toggle">@include('partials.theme-toggle')</div>
+    <div class="auth-theme-toggle">
+        @include('partials.language-switcher', ['idSuffix' => 'auth'])
+        @include('partials.theme-toggle')
+    </div>
 
     <div class="auth-shell">
         <aside class="auth-aside">
             <div class="auth-aside-brand">
-                <img src="{{ asset('assets/ethiopia-police-logo.webp') }}"
-                     alt="Ethiopian Federal Police emblem" class="auth-emblem-small">
+                <img src="{{ asset('assets/adama-police-logo.png') }}"
+                     alt="Adama / Oromia Police emblem" class="auth-emblem-small">
                 <span class="auth-aside-brand-text">
                     <span class="auth-aside-brand-name">Police Case Management</span>
-                    <span class="auth-aside-brand-sub">Ethiopian Federal Police</span>
+                    <span class="auth-aside-brand-sub">Adama · Oromia Police</span>
                 </span>
             </div>
 
             <div class="auth-aside-content">
                 <div class="auth-emblem-large">
-                    <img src="{{ asset('assets/ethiopia-police-logo.webp') }}" alt="" aria-hidden="true">
+                    <img src="{{ asset('assets/adama-police-logo.png') }}" alt="" aria-hidden="true">
                 </div>
-                <h1>Ethiopian Police Management System</h1>
+                <h1>{{ __('Adama Police Management System') }}</h1>
                 <p class="auth-aside-slogan">&ldquo;Service with integrity. Records with accountability.&rdquo;</p>
             </div>
         </aside>

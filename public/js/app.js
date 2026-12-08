@@ -324,6 +324,20 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    document.querySelectorAll('[data-toggle-preview]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const targetId = button.getAttribute('data-toggle-preview');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (!target) {
+                return;
+            }
+            const hidden = !target.hidden;
+            target.hidden = hidden;
+            button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+            button.textContent = hidden ? 'Show Preview' : 'Hide Preview';
+        });
+    });
 });
 
 

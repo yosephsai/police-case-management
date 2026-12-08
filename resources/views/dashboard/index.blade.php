@@ -27,59 +27,59 @@
 <div class="page-header">
     <div class="page-header-text">
         <span class="role-pill">{{ $user->roleLabel() }}</span>
-        <h1>Dashboard</h1>
+        <h1>{{ __('Dashboard') }}</h1>
         <p class="page-subtitle">Welcome, {{ $user->name }}. {{ $workspaceSubtitle }}</p>
     </div>
     <div class="page-actions">
         @can('register-complaints')
             <a href="{{ route('complaints.create') }}" class="btn btn--primary">
                 @include('partials.icon', ['name' => 'plus'])
-                Register Complaint
+                {{ __('Register Complaint') }}
             </a>
         @endcan
         @can('review-complaints')
             <a href="{{ route('complaints.index', ['status' => 'pending']) }}" class="btn btn--primary">
-                Review Pending ({{ $complaintStatuses['pending'] ?? 0 }})
+                {{ __('Review Pending') }} ({{ $complaintStatuses['pending'] ?? 0 }})
             </a>
         @endcan
         @can('assign-cases')
             <a href="{{ route('cases.index', ['status' => 'open']) }}" class="btn btn--outline">
-                Open Cases ({{ $caseStatuses['open'] ?? 0 }})
+                {{ __('Open Cases') }} ({{ $caseStatuses['open'] ?? 0 }})
             </a>
         @endcan
         @can('manage-staff')
             <a href="{{ route('staff.create') }}" class="btn btn--primary">
                 @include('partials.icon', ['name' => 'plus'])
-                Add Staff
+                {{ __('Add Staff') }}
             </a>
         @endcan
-        <a href="{{ route('complaints.index') }}" class="btn btn--outline">View complaints</a>
+        <a href="{{ route('complaints.index') }}" class="btn btn--outline">{{ __('View complaints') }}</a>
         @if($hasCaseAccess)
-            <a href="{{ route('cases.index') }}" class="btn btn--primary">View cases</a>
+            <a href="{{ route('cases.index') }}" class="btn btn--primary">{{ __('View cases') }}</a>
         @endif
     </div>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-label">Total Complaints</div>
+        <div class="stat-label">{{ __('Total Complaints') }}</div>
         <div class="stat-value">{{ $complaints }}</div>
         <div class="stat-hint">{{ $hasCaseAccess ? 'Visible complaints' : 'Registered by you' }}</div>
     </div>
 
     @if(! $hasCaseAccess && ! $hasAdminStats)
         <div class="stat-card">
-            <div class="stat-label">Pending Review</div>
+            <div class="stat-label">{{ __('Pending Review') }}</div>
             <div class="stat-value">{{ $complaintStatuses['pending'] ?? 0 }}</div>
             <div class="stat-hint">Waiting for review decision</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Approved</div>
+            <div class="stat-label">{{ __('Approved') }}</div>
             <div class="stat-value">{{ $complaintStatuses['approved'] ?? 0 }}</div>
             <div class="stat-hint">Accepted complaints</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Rejected</div>
+            <div class="stat-label">{{ __('Rejected') }}</div>
             <div class="stat-value">{{ $complaintStatuses['rejected'] ?? 0 }}</div>
             <div class="stat-hint">Declined at review</div>
         </div>
@@ -87,12 +87,12 @@
 
     @if($hasCaseAccess)
         <div class="stat-card">
-            <div class="stat-label">Total Cases</div>
+            <div class="stat-label">{{ __('Total Cases') }}</div>
             <div class="stat-value">{{ $cases }}</div>
             <div class="stat-hint">{{ $user->can('view-all-cases') ? 'All station cases' : 'Assigned to you' }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Evidence Records</div>
+            <div class="stat-label">{{ __('Evidence Records') }}</div>
             <div class="stat-value">{{ $evidences }}</div>
             <div class="stat-hint">On visible cases</div>
         </div>
@@ -100,7 +100,7 @@
 
     @canany(['manage-staff', 'view-reports'])
         <div class="stat-card">
-            <div class="stat-label">Staff Members</div>
+            <div class="stat-label">{{ __('Staff Members') }}</div>
             <div class="stat-value">{{ $staff }}</div>
             <div class="stat-hint">
                 @can('manage-staff')

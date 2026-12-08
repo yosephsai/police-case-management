@@ -212,4 +212,54 @@ class CaseAssignmentTest extends TestCase
             ])
             ->assertRedirect();
     }
+
+    public function test_a_supervisor_can_unassign_an_officer_and_it_is_audited(): void
+    {
+        $supervisor = User::factory()->create(['role' => 'supervisor']);
+        $investigator = User::factory()->create(['role' => 'investigator', 'name' => 'Cst. Yosef']);
+
+        $complaint = Complaint::create([
+            'complaint_number' => 'CMP-20261126-UNAS1',
+            'complainant_name' => 'Fictional Complainant',
+            'incident_location' => 'Adama',
+            'incident_description' => 'Fictional incident description.',
+            'incident_date' => '2026-11-26',
+            'status' => 'approved',
+        ]);
+
+        $case = PoliceCase::create([
+            'complaint_id' => $complaint->id,
+            'case_number' => 'CASE-20261126-UNAS1',
+            'title' => 'Fictional Case',
+            'description' => 'Fictional case description.',
+            'status' => 'open',
+            'opened_at' => now()->toDateString(),
+        ]);
+
+        $assignment = CaseAssignment::create([
+            'case_id' => $case->id,
+            'user_id' => $investigator->id,
+            'role' => 'investigator',
+            'assigned_at' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($investigator)
+            ->delete(route('case-assignments.destroy', [$case, $assignment]))
+            ->assertForbidden();
+
+        $this->actingAs($supervisor)
+            ->delete(route('case-assignments.destroy', [$case, $assignment]))
+            ->assertRedirect(route('cases.show', $case) . '#section-team');
+
+        $this->assertDatabaseMissing('case_assignments', [
+            'id' => $assignment->id,
+        ]);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $supervisor->id,
+            'action' => 'case_assignment.removed',
+            'table_name' => 'case_assignments',
+            'record_id' => $assignment->id,
+        ]);
+    }
 }

@@ -69,6 +69,13 @@ class EvidenceAttachmentTest extends TestCase
         $this->actingAs($lead)
             ->get(route('evidences.attachment', $evidence))
             ->assertOk();
+
+        $inlinePdf = $this->actingAs($lead)
+            ->get(route('evidences.attachment', ['evidence' => $evidence, 'inline' => 1]))
+            ->assertOk()
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+
+        $this->assertStringContainsString('inline', (string) $inlinePdf->headers->get('Content-Disposition'));
     }
 
     public function test_an_authorized_user_can_upload_and_preview_image_evidence(): void

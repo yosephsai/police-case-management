@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\CasePersonController;
 use App\Http\Controllers\InvestigationReportController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\EvidenceHistoryController;
 use App\Http\Controllers\InvestigationActivityController;
 use App\Http\Controllers\StaffController;
@@ -22,6 +23,9 @@ use App\Models\User;
 
 Route::get('/', [AuthController::class, 'showLogin'])
     ->name('login');
+
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->name('locale.switch');
 
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
@@ -126,6 +130,11 @@ Route::middleware('auth')->group(function () {
             [CaseAssignmentController::class, 'store'])
             ->middleware('can:assign-cases')
             ->name('case-assignments.store');
+
+        Route::delete('/cases/{case}/assignments/{assignment}',
+            [CaseAssignmentController::class, 'destroy'])
+            ->middleware('can:assign-cases')
+            ->name('case-assignments.destroy');
 
         Route::post('/cases/{case}/activities',
             [InvestigationActivityController::class, 'store'])

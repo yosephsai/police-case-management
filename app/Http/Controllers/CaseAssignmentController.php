@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\CaseAssignment;
 use App\Models\PoliceCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class CaseAssignmentController extends Controller
@@ -105,8 +106,29 @@ class CaseAssignmentController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(PoliceCase $case, CaseAssignment $assignment)
     {
-        //
+        Gate::authorize('view-case', $case);
+
+        abort_unless($assignment->case_id === $case->id, 404);
+
+        $assigneeName = $assignment->user?->name ?? 'Unknown';
+        $assignmentRole = $assignment->role;
+        $assignmentId = $assignment->id;
+
+        DB::transaction(function () use ($case, $assignment, $assigneeName, $assignmentRole, $assignmentId) {
+            $assignment->delete();
+
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'case_assignment.removed',
+                'table_name' => 'case_assignments',
+                'record_id' => $assignmentId,
+                'details' => $assigneeName . ' unassigned (' . $assignmentRole . ') from case ' . $case->case_number,
+            ]);
+        });
+
+        return redirect(route('cases.show', $case) . '#section-team')
+            ->with('success', 'Investigator unassigned from case successfully.');
     }
 }

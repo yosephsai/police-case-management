@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(
-            append: [\App\Http\Middleware\AddSecurityHeaders::class],
+            append: [
+                \App\Http\Middleware\SetLocale::class,
+                \App\Http\Middleware\AddSecurityHeaders::class,
+            ],
             prepend: [\App\Http\Middleware\RedirectToHttps::class],
         );
     })

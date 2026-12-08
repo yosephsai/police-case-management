@@ -14,7 +14,7 @@
     ];
 
     $badgeVariant = $variant ?? ($variants[$status] ?? 'neutral');
-    $badgeLabel = $label ?? ucwords(str_replace('_', ' ', (string) $status));
+    $badgeLabel = __($label ?? ucwords(str_replace('_', ' ', (string) $status)));
 @endphp
 
 <span class="badge badge--{{ $badgeVariant }}">{{ $badgeLabel }}</span>

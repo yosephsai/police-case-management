@@ -21,8 +21,10 @@ class EvidenceController extends Controller
         );
 
         $extension = strtolower(pathinfo($evidence->attachment_path, PATHINFO_EXTENSION));
-        if ($request->boolean('inline') && in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
-            return Storage::disk('local')->response($evidence->attachment_path);
+        if ($request->boolean('inline') && in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'], true)) {
+            $headers = $extension === 'pdf' ? ['Content-Type' => 'application/pdf'] : [];
+
+            return Storage::disk('local')->response($evidence->attachment_path, null, $headers);
         }
 
         return Storage::disk('local')->download($evidence->attachment_path);

@@ -12,6 +12,7 @@
     </div>
 
     <div class="topbar-right">
+        @include('partials.language-switcher', ['idSuffix' => 'topbar'])
         @include('partials.theme-toggle')
 
         <div class="user-menu">
