@@ -56,7 +56,7 @@
 
 - Lead investigator can submit an investigation report.
 - Supervisor can accept or return a report; return requires notes; double-review prevention; audited.
-- Case status transitions validated: `open → under_investigation → pending_review → (under_investigation | closed)`; each change written to `case_status_histories` with actor and notes, plus audit.
+- Case status transitions follow D-027 (`awaiting_assignment → assigned → under_investigation → pending_review → further_investigation | submitted_to_prosecutor → pending_court → concluded`); each change written to `case_status_histories` with actor and notes, plus audit.
 
 ### Search, reports, audit (FR-15 to FR-17)
 

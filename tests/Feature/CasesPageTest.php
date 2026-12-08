@@ -83,7 +83,7 @@ class CasesPageTest extends TestCase
         CaseStatusHistory::create([
             'case_id' => $case->id,
             'user_id' => $admin->id,
-            'from_status' => 'open',
+            'from_status' => 'assigned',
             'to_status' => 'under_investigation',
             'changed_at' => now(),
         ]);

@@ -71,7 +71,7 @@ class FullTextSearchTest extends TestCase
             'case_number' => 'CASE-20261124-FTS1',
             'title' => 'Fictional Case',
             'description' => 'Case detail with Casetokenuniquexyz present.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 

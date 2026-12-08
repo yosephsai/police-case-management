@@ -26,7 +26,7 @@ class DemoDataSeederTest extends TestCase
 
         $case = PoliceCase::first();
         $this->assertSame('CASE-DEMO-0001', $case->case_number);
-        $this->assertSame(2, $case->statusHistories()->count());
+        $this->assertSame(3, $case->statusHistories()->count());
         $this->assertSame(2, $case->assignments()->count());
         $this->assertSame(1, $case->activities()->count());
         $this->assertSame(1, $case->people()->count());

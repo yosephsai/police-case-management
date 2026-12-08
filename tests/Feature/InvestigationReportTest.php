@@ -33,7 +33,7 @@ class InvestigationReportTest extends TestCase
             'case_number' => 'CASE-20261124-TEST14',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
     }
@@ -220,14 +220,14 @@ class InvestigationReportTest extends TestCase
         $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'pending_review']);
         $firstReport = InvestigationReport::where('case_id', $case->id)->latest('id')->firstOrFail();
 
-        // 5. Supervisor returns report -> case moves back to under_investigation
+        // 5. Supervisor returns report -> further investigation required
         $this->actingAs($supervisor)
             ->post(route('investigation-reports.review', $firstReport), [
                 'decision' => 'returned',
                 'notes' => 'Need witness statement.',
             ])
             ->assertRedirect();
-        $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'under_investigation']);
+        $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'further_investigation']);
 
         // 6. Lead detective submits updated report -> case moves to pending_review
         $this->actingAs($lead)
@@ -238,17 +238,17 @@ class InvestigationReportTest extends TestCase
         $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'pending_review']);
         $secondReport = InvestigationReport::where('case_id', $case->id)->latest('id')->firstOrFail();
 
-        // 7. Supervisor accepts report -> case closes
+        // 7. Supervisor accepts report -> referred to the prosecutor, not concluded
         $this->actingAs($supervisor)
             ->post(route('investigation-reports.review', $secondReport), [
                 'decision' => 'accepted',
                 'notes' => 'Complete and accepted.',
             ])
             ->assertRedirect();
-        $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'closed']);
+        $this->assertDatabaseHas('cases', ['id' => $case->id, 'status' => 'submitted_to_prosecutor']);
         $this->assertDatabaseHas('complaints', ['id' => $complaint->id, 'status' => 'approved']);
 
-        // 8. Closed case cannot accept new investigation reports
+        // 8. A referred case cannot accept new investigation reports
         $this->actingAs($lead)
             ->from(route('cases.show', $case))
             ->post(route('investigation-reports.store', $case), [

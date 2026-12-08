@@ -28,7 +28,7 @@ class CaseStatusTest extends TestCase
             'case_number' => 'CASE-20261124-STAT1',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }
@@ -55,7 +55,7 @@ class CaseStatusTest extends TestCase
         $this->assertDatabaseHas('case_status_histories', [
             'case_id' => $case->id,
             'user_id' => $supervisor->id,
-            'from_status' => 'open',
+            'from_status' => 'assigned',
             'to_status' => 'under_investigation',
         ]);
 
@@ -73,14 +73,14 @@ class CaseStatusTest extends TestCase
         $response = $this->actingAs($supervisor)
             ->from(route('cases.show', $case))
             ->patch(route('cases.status', $case), [
-                'to_status' => 'closed',
+                'to_status' => 'pending_review',
             ]);
 
         $response->assertSessionHasErrors('to_status');
 
         $this->assertDatabaseHas('cases', [
             'id' => $case->id,
-            'status' => 'open',
+            'status' => 'assigned',
         ]);
 
         $this->assertDatabaseCount('case_status_histories', 0);

@@ -32,7 +32,7 @@ class EvidenceAttachmentTest extends TestCase
             'case_number' => 'CASE-20261124-ATT1',
             'title' => 'Fictional Attachment Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }

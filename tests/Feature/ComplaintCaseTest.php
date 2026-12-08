@@ -34,7 +34,7 @@ class ComplaintCaseTest extends TestCase
 
         $this->assertDatabaseHas('cases', [
             'complaint_id' => $complaint->id,
-            'status' => 'open',
+            'status' => 'awaiting_assignment',
         ]);
 
         $this->assertDatabaseHas('audit_logs', [

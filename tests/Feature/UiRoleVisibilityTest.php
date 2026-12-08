@@ -53,7 +53,7 @@ class UiRoleVisibilityTest extends TestCase
             'case_number' => 'CASE-20261124-UIV1',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -125,7 +125,7 @@ class UiRoleVisibilityTest extends TestCase
             'case_number' => 'CASE-20261124-UIV2',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 

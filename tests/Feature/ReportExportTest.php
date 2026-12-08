@@ -28,7 +28,7 @@ class ReportExportTest extends TestCase
             'case_number' => 'CASE-20261124-EXP1',
             'title' => 'Fictional Export Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }

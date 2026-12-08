@@ -31,7 +31,7 @@ class CasePersonTest extends TestCase
             'case_number' => 'CASE-20261124-TEST13',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
         CaseAssignment::create([

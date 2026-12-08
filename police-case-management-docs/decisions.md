@@ -221,3 +221,9 @@ and production cookie settings remain deployment concerns.
 **Decision:** Gate informational dashboard cards and secondary navigation with the same capabilities as the underlying screens, using `User::hasCaseAccess()` (`view-all-cases` or an assignment) for case-related UI. Hide links whose target would be forbidden under runtime permission overrides.
 
 **Rationale:** Hiding forms is not enough if the surrounding navigation and metrics still advertise functionality a role cannot use. This keeps the UI consistent with the permission map without adding new permissions or routes.
+
+## D-027 — Documented case statuses; report acceptance refers rather than closes
+
+**Decision:** Replace the interim `open → under_investigation → pending_review → closed` model with the labels proposed in `project.md` §11, defined once in `PoliceCase::STATUSES`. A case starts at Awaiting Assignment ("Registered" is the complaint stage). Workflow events drive most changes: assigning a lead → Assigned; the first recorded activity → Under Investigation; report submission → Pending Review; report returned → Further Investigation Required; report accepted → Submitted to Prosecutor. Manual changes are limited to starting an investigation and recording later outcomes (Pending Court Proceedings, Concluded). Those outcomes require notes. Existing rows are migrated: `open` becomes Assigned or Awaiting Assignment, and `closed` becomes Submitted to Prosecutor. Status history is not rewritten.
+
+**Rationale:** Principle 8 / D-007 say an accepted investigation report is not a legal judgment, so accepting it must not close the case. FR-13 also requires the supervisor's report review to be the only way out of Pending Review. Previously a manual status change could bypass it.

@@ -68,6 +68,10 @@ class CaseAssignmentController extends Controller
             'details' => $assignee->name . ' assigned as ' . $assignmentRole . ' to case ' . $case->case_number,
         ]);
 
+        if ($assignmentRole === 'lead' && $case->status === 'awaiting_assignment') {
+            $case->transitionTo('assigned', 'Lead investigator ' . $assignee->name . ' assigned.');
+        }
+
         return back()->with('success', 'Investigator assigned to case successfully.');
     }
 
@@ -112,12 +116,22 @@ class CaseAssignmentController extends Controller
 
         abort_unless($assignment->case_id === $case->id, 404);
 
+        if ($assignment->role === 'lead' && $case->status === 'pending_review') {
+            return back()->withErrors([
+                'user_id' => 'The lead investigator cannot be removed while their report is awaiting review.',
+            ]);
+        }
+
         $assigneeName = $assignment->user?->name ?? 'Unknown';
         $assignmentRole = $assignment->role;
         $assignmentId = $assignment->id;
 
         DB::transaction(function () use ($case, $assignment, $assigneeName, $assignmentRole, $assignmentId) {
             $assignment->delete();
+
+            if ($assignmentRole === 'lead' && $case->status === 'assigned') {
+                $case->transitionTo('awaiting_assignment', 'Lead investigator ' . $assigneeName . ' unassigned.');
+            }
 
             AuditLog::create([
                 'user_id' => auth()->id(),

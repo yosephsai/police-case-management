@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\CaseStatusHistory;
 use App\Models\InvestigationReport;
 use App\Models\PoliceCase;
 use Illuminate\Http\Request;
@@ -16,12 +15,6 @@ class InvestigationReportController extends Controller
     {
         Gate::authorize('work-on-case', $case);
 
-        if ($case->status === 'closed') {
-            return back()->withErrors([
-                'report_summary' => 'Cannot submit an investigation report for a closed case.',
-            ]);
-        }
-
         $validated = $request->validate([
             'report_summary' => ['required', 'string', 'min:10'],
         ], [
@@ -29,7 +22,21 @@ class InvestigationReportController extends Controller
             'report_summary.min' => 'The investigation report summary must be at least 10 characters.',
         ]);
 
-        DB::transaction(function () use ($case, $validated) {
+        $error = DB::transaction(function () use ($case, $validated) {
+            // Lock the case row so two quick submissions cannot both pass the checks.
+            $case = PoliceCase::lockForUpdate()->findOrFail($case->id);
+
+            // Seeing every case is not enough: the submitter must be on the case team.
+            if (! $case->assignments()->where('user_id', auth()->id())->exists()) {
+                return 'Only an investigator assigned to this case can submit its report.';
+            }
+
+            if (! in_array($case->status, PoliceCase::REPORTABLE_STATUSES, true)) {
+                return $case->status === 'pending_review'
+                    ? 'A report for this case is already awaiting supervisory review.'
+                    : 'A report cannot be submitted while the case is "' . $case->statusLabel() . '".';
+            }
+
             $report = InvestigationReport::create([
                 'case_id' => $case->id,
                 'submitted_by' => auth()->id(),
@@ -46,20 +53,14 @@ class InvestigationReportController extends Controller
                 'details' => 'Investigation report submitted for case ' . $case->case_number,
             ]);
 
-            if (in_array($case->status, ['open', 'under_investigation'], true)) {
-                $fromStatus = $case->status;
-                $case->update(['status' => 'pending_review']);
+            $case->transitionTo('pending_review', 'Investigation report submitted for supervisory review.');
 
-                CaseStatusHistory::create([
-                    'case_id' => $case->id,
-                    'user_id' => auth()->id(),
-                    'from_status' => $fromStatus,
-                    'to_status' => 'pending_review',
-                    'notes' => 'Investigation report submitted for supervisory review.',
-                    'changed_at' => now(),
-                ]);
-            }
+            return null;
         });
+
+        if ($error) {
+            return back()->withErrors(['report_summary' => $error]);
+        }
 
         return back()->with('success', 'Investigation report submitted successfully.');
     }
@@ -68,18 +69,22 @@ class InvestigationReportController extends Controller
     {
         Gate::authorize('view-case', $report->case);
 
-        if ($report->review_status !== 'pending') {
-            return back()->withErrors([
-                'report' => 'This investigation report has already been reviewed.',
-            ]);
-        }
-
         $validated = $request->validate([
             'decision' => ['required', 'in:accepted,returned'],
             'notes' => ['required_if:decision,returned', 'nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($report, $validated) {
+        $error = DB::transaction(function () use ($report, $validated) {
+            $report = InvestigationReport::lockForUpdate()->findOrFail($report->id);
+
+            if ($report->review_status !== 'pending') {
+                return 'This investigation report has already been reviewed.';
+            }
+
+            if ($report->submitted_by === auth()->id()) {
+                return 'You cannot review a report you submitted.';
+            }
+
             $report->update([
                 'review_status' => $validated['decision'],
                 'review_notes' => $validated['notes'] ?? null,
@@ -95,21 +100,26 @@ class InvestigationReportController extends Controller
                 'details' => 'Investigation report review decision: ' . $validated['decision'],
             ]);
 
+            // Accepting a report refers the case onward; it is not a legal
+            // judgment, so the case is not concluded here (project.md §3.8).
             $case = $report->case;
             if ($case && $case->status === 'pending_review') {
-                $nextStatus = $validated['decision'] === 'accepted' ? 'closed' : 'under_investigation';
-                $case->update(['status' => $nextStatus]);
+                $nextStatus = $validated['decision'] === 'accepted'
+                    ? 'submitted_to_prosecutor'
+                    : 'further_investigation';
 
-                CaseStatusHistory::create([
-                    'case_id' => $case->id,
-                    'user_id' => auth()->id(),
-                    'from_status' => 'pending_review',
-                    'to_status' => $nextStatus,
-                    'notes' => $validated['notes'] ?? ('Investigation report ' . $validated['decision'] . '.'),
-                    'changed_at' => now(),
-                ]);
+                $case->transitionTo(
+                    $nextStatus,
+                    $validated['notes'] ?? ('Investigation report ' . $validated['decision'] . '.')
+                );
             }
+
+            return null;
         });
+
+        if ($error) {
+            return back()->withErrors(['report' => $error]);
+        }
 
         return back()->with('success', 'Investigation report review saved successfully.');
     }

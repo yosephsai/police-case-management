@@ -35,7 +35,7 @@ class RoleWorkflowTest extends TestCase
             'case_number' => 'CASE-20261124-ROLE' . $suffix,
             'title' => 'Fictional Role Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
     }

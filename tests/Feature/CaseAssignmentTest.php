@@ -31,7 +31,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261124-TEST5',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 
@@ -70,7 +70,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261124-TEST8',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 
@@ -110,7 +110,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261124-TEST9',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 
@@ -146,7 +146,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261124-TEST6',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 
@@ -187,7 +187,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261124-TEST7',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 
@@ -232,7 +232,7 @@ class CaseAssignmentTest extends TestCase
             'case_number' => 'CASE-20261126-UNAS1',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
 

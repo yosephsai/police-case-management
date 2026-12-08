@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AuditLog;
-use App\Models\CaseStatusHistory;
 use App\Models\PoliceCase;
 use App\Models\User;
 use App\Support\SearchIndex;
@@ -14,24 +12,7 @@ use Illuminate\Validation\Rule;
 
 class PoliceCaseController extends Controller
 {
-    public const STATUSES = [
-        'open' => 'Open',
-        'under_investigation' => 'Under Investigation',
-        'pending_review' => 'Pending Review',
-        'closed' => 'Closed',
-    ];
-
-    private const TRANSITIONS = [
-        'open' => ['under_investigation'],
-        'under_investigation' => ['pending_review'],
-        'pending_review' => ['under_investigation', 'closed'],
-        'closed' => [],
-    ];
-
-    public static function allowedTransitions(string $status): array
-    {
-        return self::TRANSITIONS[$status] ?? [];
-    }
+    public const STATUSES = PoliceCase::STATUSES;
 
     public function index(Request $request)
     {
@@ -111,7 +92,7 @@ class PoliceCaseController extends Controller
             'case' => $case,
             'investigators' => $investigators,
             'statuses' => self::STATUSES,
-            'allowedTransitions' => self::allowedTransitions($case->status),
+            'allowedTransitions' => PoliceCase::manualTransitionsFrom($case->status),
         ]);
     }
 
@@ -143,39 +124,32 @@ class PoliceCaseController extends Controller
 
         $validated = $request->validate([
             'to_status' => ['required', 'string', Rule::in(array_keys(self::STATUSES))],
-            'notes' => ['nullable', 'string'],
+            'notes' => [
+                Rule::requiredIf(in_array($request->input('to_status'), PoliceCase::TRANSITIONS_REQUIRING_NOTES, true)),
+                'nullable',
+                'string',
+            ],
+        ], [
+            'notes.required' => 'Record the documented decision or information that supports this outcome.',
         ]);
 
-        $allowed = self::allowedTransitions($case->status);
+        $changed = DB::transaction(function () use ($case, $validated) {
+            $case = PoliceCase::lockForUpdate()->findOrFail($case->id);
 
-        if (! in_array($validated['to_status'], $allowed, true)) {
+            if (! in_array($validated['to_status'], PoliceCase::manualTransitionsFrom($case->status), true)) {
+                return false;
+            }
+
+            $case->transitionTo($validated['to_status'], $validated['notes'] ?? null);
+
+            return true;
+        });
+
+        if (! $changed) {
             return back()->withErrors([
                 'to_status' => 'That status change is not permitted from the current case status.',
             ]);
         }
-
-        $fromStatus = $case->status;
-
-        DB::transaction(function () use ($case, $fromStatus, $validated) {
-            $case->update(['status' => $validated['to_status']]);
-
-            CaseStatusHistory::create([
-                'case_id' => $case->id,
-                'user_id' => auth()->id(),
-                'from_status' => $fromStatus,
-                'to_status' => $validated['to_status'],
-                'notes' => $validated['notes'] ?? null,
-                'changed_at' => now(),
-            ]);
-
-            AuditLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'case.status_changed',
-                'table_name' => 'cases',
-                'record_id' => $case->id,
-                'details' => 'Case status changed from ' . $fromStatus . ' to ' . $validated['to_status'],
-            ]);
-        });
 
         return back()->with('success', 'Case status updated successfully.');
     }

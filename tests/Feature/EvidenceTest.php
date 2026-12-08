@@ -31,7 +31,7 @@ class EvidenceTest extends TestCase
             'case_number' => 'CASE-20261124-TEST11',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
         CaseAssignment::create([
@@ -77,7 +77,7 @@ class EvidenceTest extends TestCase
             'case_number' => 'CASE-20261124-TEST12',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
         CaseAssignment::create([

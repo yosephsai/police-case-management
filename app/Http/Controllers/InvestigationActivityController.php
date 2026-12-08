@@ -44,6 +44,10 @@ class InvestigationActivityController extends Controller
             'details' => 'Investigation activity recorded for case ' . $case->case_number,
         ]);
 
+        if (in_array($case->status, ['assigned', 'further_investigation'], true)) {
+            $case->transitionTo('under_investigation', 'Investigation activity recorded.');
+        }
+
         return back()->with('success', 'Investigation activity recorded successfully.');
     }
 

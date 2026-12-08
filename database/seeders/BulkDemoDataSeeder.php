@@ -56,7 +56,7 @@ class BulkDemoDataSeeder extends Seeder
                     'complaint_id' => $complaint->id,
                     'title' => 'Fictional Bulk Case ' . $i,
                     'description' => 'Fictional bulk case description ' . $i . '.',
-                    'status' => 'open',
+                    'status' => 'under_investigation',
                     'opened_at' => '2026-11-24',
                 ]
             );
@@ -69,7 +69,7 @@ class BulkDemoDataSeeder extends Seeder
                 'case_id' => $case->id,
                 'user_id' => $reporting->id,
                 'from_status' => null,
-                'to_status' => 'open',
+                'to_status' => 'awaiting_assignment',
                 'notes' => 'Bulk demo case created.',
                 'changed_at' => now(),
             ]);
@@ -80,6 +80,17 @@ class BulkDemoDataSeeder extends Seeder
                 'role' => 'lead',
                 'assigned_at' => '2026-11-24',
             ]);
+
+            foreach (['awaiting_assignment' => 'assigned', 'assigned' => 'under_investigation'] as $from => $to) {
+                CaseStatusHistory::create([
+                    'case_id' => $case->id,
+                    'user_id' => $lead->id,
+                    'from_status' => $from,
+                    'to_status' => $to,
+                    'notes' => 'Bulk demo status change.',
+                    'changed_at' => now(),
+                ]);
+            }
 
             InvestigationActivity::create([
                 'case_id' => $case->id,

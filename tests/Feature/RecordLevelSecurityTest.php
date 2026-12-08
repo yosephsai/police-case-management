@@ -30,7 +30,7 @@ class RecordLevelSecurityTest extends TestCase
             'case_number' => 'CASE-20261124-SEC1',
             'title' => 'Fictional Secure Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -69,7 +69,7 @@ class RecordLevelSecurityTest extends TestCase
 
         $this->assertDatabaseHas('cases', [
             'id' => $case->id,
-            'status' => 'open',
+            'status' => 'assigned',
         ]);
     }
 

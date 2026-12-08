@@ -30,7 +30,7 @@ class InvestigationActivityTest extends TestCase
             'case_number' => 'CASE-20261124-TEST7',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
         CaseAssignment::create([
@@ -74,7 +74,7 @@ class InvestigationActivityTest extends TestCase
             'case_number' => 'CASE-20261124-TEST8',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => now()->toDateString(),
         ]);
         CaseAssignment::create([

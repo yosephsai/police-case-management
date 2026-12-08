@@ -84,7 +84,7 @@ class UiConsistencyTest extends TestCase
             'case_number' => 'CASE-20261124-NAV1',
             'title' => 'Fictional Navigation Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -164,7 +164,7 @@ class UiConsistencyTest extends TestCase
             'case_number' => 'CASE-20261124-UI1',
             'title' => 'Fictional UI Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -215,7 +215,7 @@ class UiConsistencyTest extends TestCase
             'case_number' => 'CASE-20261124-UI2',
             'title' => 'Fictional Print Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -254,7 +254,7 @@ class UiConsistencyTest extends TestCase
             'case_number' => 'CASE-20261124-UI3',
             'title' => 'Fictional Dashboard Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 
@@ -297,7 +297,7 @@ class UiConsistencyTest extends TestCase
             'case_number' => 'CASE-20261125-BADGE1',
             'title' => 'Fictional Open Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-25',
         ]);
 
@@ -310,6 +310,6 @@ class UiConsistencyTest extends TestCase
         $this->actingAs($admin)
             ->get(route('cases.index'))
             ->assertOk()
-            ->assertSee('<span class="badge badge--info">Open</span>', false);
+            ->assertSee('<span class="badge badge--info">Assigned</span>', false);
     }
 }

@@ -29,7 +29,7 @@ class CaseAccessTest extends TestCase
             'case_number' => 'CASE-20261124-ACC' . $suffix,
             'title' => 'Fictional Access Case ' . $suffix,
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }

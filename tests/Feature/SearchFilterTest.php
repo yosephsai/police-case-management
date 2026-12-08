@@ -31,7 +31,7 @@ class SearchFilterTest extends TestCase
             'case_number' => $number,
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-01',
         ], $attributes));
     }
@@ -93,17 +93,17 @@ class SearchFilterTest extends TestCase
         $supervisor = User::factory()->create(['role' => 'supervisor']);
 
         $open = $this->caseFor($this->complaint('CMP-20261124-CFILT1'), 'CASE-20261124-CFILT1', [
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-05',
         ]);
         $closed = $this->caseFor($this->complaint('CMP-20261124-CFILT2'), 'CASE-20261124-CFILT2', [
-            'status' => 'closed',
+            'status' => 'concluded',
             'opened_at' => '2026-11-25',
         ]);
 
         $this->actingAs($supervisor)
             ->get(route('cases.index', [
-                'status' => 'open',
+                'status' => 'assigned',
                 'from' => '2026-11-01',
                 'to' => '2026-11-10',
             ]))

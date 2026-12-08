@@ -30,7 +30,7 @@ class UserPermissionDelegationTest extends TestCase
             'case_number' => 'CASE-20261124-DEL1',
             'title' => 'Fictional Delegation Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
 

@@ -28,7 +28,7 @@ class PrintableReportTest extends TestCase
             'case_number' => 'CASE-20261124-PRT1',
             'title' => 'Fictional Printable Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }

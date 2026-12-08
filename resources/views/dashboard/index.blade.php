@@ -43,8 +43,8 @@
             </a>
         @endcan
         @can('assign-cases')
-            <a href="{{ route('cases.index', ['status' => 'open']) }}" class="btn btn--outline">
-                {{ __('Open Cases') }} ({{ $caseStatuses['open'] ?? 0 }})
+            <a href="{{ route('cases.index', ['status' => 'awaiting_assignment']) }}" class="btn btn--outline">
+                {{ __('Awaiting Assignment') }} ({{ $caseStatuses['awaiting_assignment'] ?? 0 }})
             </a>
         @endcan
         @can('manage-staff')
@@ -163,7 +163,7 @@
             <section class="card">
                 <div class="card-header">
                     <span class="card-title">Cases Needing Investigator Assignment</span>
-                    <a href="{{ route('cases.index', ['status' => 'open']) }}" class="btn btn--ghost btn--sm">Open cases</a>
+                    <a href="{{ route('cases.index', ['status' => 'awaiting_assignment']) }}" class="btn btn--ghost btn--sm">Awaiting assignment</a>
                 </div>
                 <div class="card-body">
                     @forelse($unassignedCases as $item)

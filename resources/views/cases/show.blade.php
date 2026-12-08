@@ -78,7 +78,7 @@
                         <div class="form-field">
                             <label class="form-label" for="status-notes">Notes</label>
                             <input id="status-notes" type="text" name="notes" class="input"
-                                   placeholder="Optional notes for this change" value="{{ old('notes') }}">
+                                   placeholder="Required for court and conclusion outcomes" value="{{ old('notes') }}">
                             @include('partials.field-error', ['field' => 'notes'])
                         </div>
                         <button type="submit" class="btn btn--primary">Update Status</button>
@@ -646,8 +646,12 @@
         @can('submit-report')
             <div class="section">
                 <h2 class="section-title">Submit investigation report</h2>
-                @if($case->status === 'closed')
-                    <p class="note">This case is closed. No further investigation reports can be submitted.</p>
+                @if(! $case->assignments->contains('user_id', auth()->id()))
+                    <p class="note">Only an investigator assigned to this case can submit its report.</p>
+                @elseif($case->status === 'pending_review')
+                    <p class="note">A report for this case is already awaiting supervisory review.</p>
+                @elseif(! in_array($case->status, \App\Models\PoliceCase::REPORTABLE_STATUSES, true))
+                    <p class="note">Reports cannot be submitted while the case is "{{ $case->statusLabel() }}".</p>
                 @else
                     <form method="POST" action="{{ route('investigation-reports.store', $case) }}">
                         @csrf

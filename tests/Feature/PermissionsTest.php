@@ -41,7 +41,7 @@ class PermissionsTest extends TestCase
             'case_number' => 'CASE-20261124-PERM2',
             'title' => 'Fictional Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
     }

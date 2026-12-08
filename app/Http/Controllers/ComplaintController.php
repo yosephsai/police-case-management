@@ -188,7 +188,7 @@ class ComplaintController extends Controller
                 'case_number' => 'CASE-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
                 'title' => 'Case from complaint ' . $complaint->complaint_number,
                 'description' => $complaint->incident_description,
-                'status' => 'open',
+                'status' => PoliceCase::INITIAL_STATUS,
                 'opened_at' => now(),
             ]);
 
@@ -204,7 +204,7 @@ class ComplaintController extends Controller
                 'case_id' => $case->id,
                 'user_id' => auth()->id(),
                 'from_status' => null,
-                'to_status' => 'open',
+                'to_status' => PoliceCase::INITIAL_STATUS,
                 'notes' => 'Case created from complaint ' . $complaint->complaint_number,
                 'changed_at' => now(),
             ]);

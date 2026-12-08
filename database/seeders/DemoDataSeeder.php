@@ -86,7 +86,7 @@ class DemoDataSeeder extends Seeder
         );
 
         CaseStatusHistory::firstOrCreate(
-            ['case_id' => $case->id, 'to_status' => 'open'],
+            ['case_id' => $case->id, 'to_status' => 'awaiting_assignment'],
             [
                 'user_id' => $admin->id,
                 'from_status' => null,
@@ -96,10 +96,20 @@ class DemoDataSeeder extends Seeder
         );
 
         CaseStatusHistory::firstOrCreate(
+            ['case_id' => $case->id, 'to_status' => 'assigned'],
+            [
+                'user_id' => $supervisor->id,
+                'from_status' => 'awaiting_assignment',
+                'notes' => 'Lead investigator assigned.',
+                'changed_at' => '2026-11-21 09:30:00',
+            ]
+        );
+
+        CaseStatusHistory::firstOrCreate(
             ['case_id' => $case->id, 'to_status' => 'under_investigation'],
             [
                 'user_id' => $supervisor->id,
-                'from_status' => 'open',
+                'from_status' => 'assigned',
                 'notes' => 'Investigation started.',
                 'changed_at' => '2026-11-21 10:00:00',
             ]

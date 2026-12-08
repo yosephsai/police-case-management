@@ -80,7 +80,7 @@ class ComplaintAccessTest extends TestCase
             'case_number' => 'CASE-20261124-ACC5',
             'title' => 'Fictional Assigned Case',
             'description' => 'Fictional case description.',
-            'status' => 'open',
+            'status' => 'assigned',
             'opened_at' => '2026-11-24',
         ]);
         CaseAssignment::create([
