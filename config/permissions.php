@@ -25,6 +25,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Case team roles
+    |--------------------------------------------------------------------------
+    |
+    | Which staff roles can be put on a case team, and the team role each one
+    | takes. A case has at most one "lead".
+    |
+    */
+
+    'case_team_roles' => [
+        'lead_detective' => 'lead',
+        'investigator' => 'investigator',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Permission map (defaults)
     |--------------------------------------------------------------------------
     |

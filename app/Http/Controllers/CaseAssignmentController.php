@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\CaseAssignment;
 use App\Models\PoliceCase;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -25,51 +26,57 @@ class CaseAssignmentController extends Controller
 
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
-            'role' => ['nullable', 'in:lead,investigator'],
         ]);
 
-        $assignee = \App\Models\User::find($validated['user_id']);
+        $assignee = User::find($validated['user_id']);
+        $assignmentRole = $assignee?->caseAssignmentRole();
 
-        if (! $assignee || ! $assignee->is_active || ! in_array($assignee->role, ['lead_detective', 'investigator'], true)) {
+        if (! $assignee || ! $assignee->is_active || $assignmentRole === null) {
             return back()->withErrors([
                 'user_id' => 'Only active lead detectives or assistant investigators can be assigned to a case.',
             ]);
         }
 
-        $assignmentRole = $assignee->role === 'lead_detective' ? 'lead' : 'investigator';
+        $error = DB::transaction(function () use ($case, $assignee, $assignmentRole) {
+            // Lock the case so two supervisors cannot both add a lead at once.
+            $case = PoliceCase::lockForUpdate()->findOrFail($case->id);
 
-        if (CaseAssignment::where('case_id', $case->id)
-            ->where('user_id', $validated['user_id'])
-            ->exists()) {
-            return back()->withErrors([
-                'user_id' => 'This investigator has already been assigned to this case.',
+            if ($case->isConcluded()) {
+                return ['user_id', 'This case is concluded; the team can no longer change.'];
+            }
+
+            if ($case->assignments()->where('user_id', $assignee->id)->exists()) {
+                return ['user_id', 'This investigator has already been assigned to this case.'];
+            }
+
+            if ($assignmentRole === 'lead' && $case->hasLead()) {
+                return ['role', 'This case already has a lead investigator.'];
+            }
+
+            $assignment = CaseAssignment::create([
+                'case_id' => $case->id,
+                'user_id' => $assignee->id,
+                'role' => $assignmentRole,
+                'assigned_at' => now()->toDateString(),
             ]);
-        }
 
-        if ($assignmentRole === 'lead'
-            && CaseAssignment::where('case_id', $case->id)->where('role', 'lead')->exists()) {
-            return back()->withErrors([
-                'role' => 'This case already has a lead investigator.',
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'case_assignment.created',
+                'table_name' => 'case_assignments',
+                'record_id' => $assignment->id,
+                'details' => $assignee->name . ' assigned as ' . $assignmentRole . ' to case ' . $case->case_number,
             ]);
-        }
 
-        $assignment = CaseAssignment::create([
-            'case_id' => $case->id,
-            'user_id' => $validated['user_id'],
-            'role' => $assignmentRole,
-            'assigned_at' => now()->toDateString(),
-        ]);
+            if ($assignmentRole === 'lead' && $case->status === 'awaiting_assignment') {
+                $case->transitionTo('assigned', 'Lead investigator ' . $assignee->name . ' assigned.');
+            }
 
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'case_assignment.created',
-            'table_name' => 'case_assignments',
-            'record_id' => $assignment->id,
-            'details' => $assignee->name . ' assigned as ' . $assignmentRole . ' to case ' . $case->case_number,
-        ]);
+            return null;
+        });
 
-        if ($assignmentRole === 'lead' && $case->status === 'awaiting_assignment') {
-            $case->transitionTo('assigned', 'Lead investigator ' . $assignee->name . ' assigned.');
+        if ($error) {
+            return back()->withErrors([$error[0] => $error[1]]);
         }
 
         return back()->with('success', 'Investigator assigned to case successfully.');
@@ -115,6 +122,12 @@ class CaseAssignmentController extends Controller
         Gate::authorize('view-case', $case);
 
         abort_unless($assignment->case_id === $case->id, 404);
+
+        if ($case->isConcluded()) {
+            return back()->withErrors([
+                'user_id' => 'This case is concluded; the team can no longer change.',
+            ]);
+        }
 
         if ($assignment->role === 'lead' && $case->status === 'pending_review') {
             return back()->withErrors([

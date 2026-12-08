@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Evidence;
 use App\Models\PoliceCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Gate;
 
@@ -42,6 +43,12 @@ class EvidenceController extends Controller
     {
         Gate::authorize('work-on-case', $case);
 
+        if ($case->isConcluded()) {
+            return back()->withErrors([
+                'evidence_number' => 'This case is concluded; no further evidence can be added.',
+            ]);
+        }
+
         $validated = $request->validate([
             'evidence_number' => ['required', 'string', 'max:255', 'unique:evidences,evidence_number'],
             'evidence_type' => ['required', 'string', 'max:255'],
@@ -60,24 +67,35 @@ class EvidenceController extends Controller
             ? $request->file('attachment')->store('evidence', 'local')
             : null;
 
-        $evidence = Evidence::create([
-            'case_id' => $case->id,
-            'user_id' => auth()->id(),
-            'evidence_number' => $validated['evidence_number'],
-            'evidence_type' => $validated['evidence_type'],
-            'description' => $validated['description'],
-            'storage_location' => $validated['storage_location'] ?? null,
-            'collected_at' => $validated['collected_at'],
-            'attachment_path' => $attachmentPath,
-        ]);
+        try {
+            DB::transaction(function () use ($case, $validated, $attachmentPath) {
+                $evidence = Evidence::create([
+                    'case_id' => $case->id,
+                    'user_id' => auth()->id(),
+                    'evidence_number' => $validated['evidence_number'],
+                    'evidence_type' => $validated['evidence_type'],
+                    'description' => $validated['description'],
+                    'storage_location' => $validated['storage_location'] ?? null,
+                    'collected_at' => $validated['collected_at'],
+                    'attachment_path' => $attachmentPath,
+                ]);
 
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'evidence.created',
-            'table_name' => 'evidences',
-            'record_id' => $evidence->id,
-            'details' => 'Evidence recorded for case ' . $case->case_number,
-        ]);
+                AuditLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'evidence.created',
+                    'table_name' => 'evidences',
+                    'record_id' => $evidence->id,
+                    'details' => 'Evidence recorded for case ' . $case->case_number,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            // Do not leave an orphaned upload behind if the records were not saved.
+            if ($attachmentPath) {
+                Storage::disk('local')->delete($attachmentPath);
+            }
+
+            throw $e;
+        }
 
         return redirect(route('cases.show', $case) . '#section-evidence')
             ->with('success', 'Evidence recorded successfully.');

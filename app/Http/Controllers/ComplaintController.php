@@ -129,18 +129,23 @@ class ComplaintController extends Controller
     {
         abort_unless($complaint->isVisibleTo($request->user()), 403);
 
-        if ($complaint->status !== 'pending') {
-            return back()->withErrors([
-                'review' => 'This complaint has already been reviewed.',
-            ]);
-        }
-
         $validated = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
             'reason' => ['required_if:decision,rejected', 'nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($complaint, $validated) {
+        $error = DB::transaction(function () use ($complaint, $validated) {
+            // Re-read under a lock so a double submit cannot record two reviews.
+            $complaint = Complaint::lockForUpdate()->findOrFail($complaint->id);
+
+            if ($complaint->status !== 'pending') {
+                return 'This complaint has already been reviewed.';
+            }
+
+            if ($complaint->registered_by === auth()->id()) {
+                return 'You cannot review a complaint you registered.';
+            }
+
             $complaint->update([
                 'status' => $validated['decision'],
             ]);
@@ -160,7 +165,13 @@ class ComplaintController extends Controller
                 'record_id' => $complaint->id,
                 'details' => 'Complaint review decision: ' . $validated['decision'],
             ]);
+
+            return null;
         });
+
+        if ($error) {
+            return back()->withErrors(['review' => $error]);
+        }
 
          return redirect()->route('complaints.show', $complaint)
             ->with('success', 'Complaint review saved successfully.');
@@ -170,19 +181,17 @@ class ComplaintController extends Controller
     {
         abort_unless($complaint->isVisibleTo($request->user()), 403);
 
-        if ($complaint->status !== 'approved') {
-            return back()->withErrors([
-                'case' => 'Only approved complaints can be converted into cases.',
-            ]);
-        }
-
-        if (PoliceCase::where('complaint_id', $complaint->id)->exists()) {
-            return back()->withErrors([
-                'case' => 'A case has already been created for this complaint.',
-            ]);
-        }
-
         $case = DB::transaction(function () use ($complaint) {
+            $complaint = Complaint::lockForUpdate()->findOrFail($complaint->id);
+
+            if ($complaint->status !== 'approved') {
+                return 'Only approved complaints can be converted into cases.';
+            }
+
+            if (PoliceCase::where('complaint_id', $complaint->id)->exists()) {
+                return 'A case has already been created for this complaint.';
+            }
+
             $case = PoliceCase::create([
                 'complaint_id' => $complaint->id,
                 'case_number' => 'CASE-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
@@ -211,6 +220,10 @@ class ComplaintController extends Controller
 
             return $case;
         });
+
+        if (is_string($case)) {
+            return back()->withErrors(['case' => $case]);
+        }
 
         return redirect()->route('cases.show', $case)
             ->with('success', 'Complaint successfully converted into a case.');

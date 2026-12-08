@@ -94,6 +94,18 @@ class User extends Authenticatable
         return $this->hasPermission('view-all-cases') || $this->caseAssignments()->exists();
     }
 
+    /** The team role ("lead" or "investigator") this user takes on a case, or null if not assignable. */
+    public function caseAssignmentRole(): ?string
+    {
+        return config('permissions.case_team_roles.' . $this->role);
+    }
+
+    public function scopeAssignableToCases($query)
+    {
+        return $query->whereIn('role', array_keys(config('permissions.case_team_roles', [])))
+            ->where('is_active', true);
+    }
+
     public function roleLabel(): string
     {
         return config('permissions.roles.' . $this->role, ucfirst((string) $this->role));

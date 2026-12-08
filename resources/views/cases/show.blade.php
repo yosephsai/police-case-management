@@ -178,7 +178,7 @@
                                 <option value="">Select lead detective or investigator</option>
                                 @foreach($investigators as $investigator)
                                     @php
-                                        $assignmentRole = $investigator->role === 'lead_detective' ? 'lead' : 'investigator';
+                                        $assignmentRole = $investigator->caseAssignmentRole();
                                         $assignmentRoleLabel = $assignmentRole === 'lead' ? 'Lead Investigator' : 'Investigator';
                                     @endphp
                                     <option value="{{ $investigator->id }}"
@@ -251,6 +251,7 @@
                     <div class="form-field">
                         <label class="form-label" for="activity_date">Activity date <span class="required">*</span></label>
                         <input id="activity_date" type="datetime-local" name="activity_date" class="input"
+                               max="{{ now()->format('Y-m-d\TH:i') }}"
                                value="{{ old('activity_date', now()->format('Y-m-d\TH:i')) }}" required>
                         @include('partials.field-error', ['field' => 'activity_date'])
                     </div>
@@ -394,6 +395,7 @@
                                 <div class="form-field">
                                     <label class="form-label" for="handled-at-{{ $evidence->id }}">Handled at <span class="required">*</span></label>
                                     <input id="handled-at-{{ $evidence->id }}" type="datetime-local" name="handled_at" class="input"
+                                           max="{{ now()->format('Y-m-d\TH:i') }}"
                                            value="{{ now()->format('Y-m-d\TH:i') }}" required>
                                     @include('partials.field-error', ['field' => 'handled_at'])
                                 </div>

@@ -83,8 +83,7 @@ class PoliceCaseController extends Controller
             'statusHistories.user',
         ]);
 
-        $investigators = User::whereIn('role', ['lead_detective', 'investigator'])
-            ->where('is_active', true)
+        $investigators = User::assignableToCases()
             ->orderBy('name')
             ->get();
 

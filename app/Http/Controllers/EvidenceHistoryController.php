@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Evidence;
 use App\Models\EvidenceHistory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class EvidenceHistoryController extends Controller
@@ -20,29 +21,35 @@ class EvidenceHistoryController extends Controller
 
     public function store(Request $request, Evidence $evidence)
     {
+        // Custody records stay open after a case is concluded: evidence can
+        // still be transferred, returned or disposed of.
         Gate::authorize('work-on-case', $evidence->case);
 
         $validated = $request->validate([
             'action' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'handled_at' => ['required', 'date'],
+            'handled_at' => ['required', 'date', 'before_or_equal:now'],
+        ], [
+            'handled_at.before_or_equal' => 'The handling date cannot be in the future.',
         ]);
 
-        $history = EvidenceHistory::create([
-            'evidence_id' => $evidence->id,
-            'user_id' => auth()->id(),
-            'action' => $validated['action'],
-            'notes' => $validated['notes'] ?? null,
-            'handled_at' => $validated['handled_at'],
-        ]);
+        DB::transaction(function () use ($evidence, $validated) {
+            $history = EvidenceHistory::create([
+                'evidence_id' => $evidence->id,
+                'user_id' => auth()->id(),
+                'action' => $validated['action'],
+                'notes' => $validated['notes'] ?? null,
+                'handled_at' => $validated['handled_at'],
+            ]);
 
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'evidence.handling_recorded',
-            'table_name' => 'evidence_histories',
-            'record_id' => $history->id,
-            'details' => 'Evidence handling recorded for evidence ' . $evidence->evidence_number,
-        ]);
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'evidence.handling_recorded',
+                'table_name' => 'evidence_histories',
+                'record_id' => $history->id,
+                'details' => 'Evidence handling recorded for evidence ' . $evidence->evidence_number,
+            ]);
+        });
 
         return back()->with('success', 'Evidence handling recorded successfully.');
     }
