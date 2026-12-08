@@ -11,19 +11,12 @@ use Illuminate\Support\Facades\Gate;
 
 class EvidenceHistoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
     public function store(Request $request, Evidence $evidence)
     {
-        // Custody records stay open after a case is concluded: evidence can
+        // Custody is recorded by the case team or by records staff for any case
+        // they can see, and stays open after a case is concluded: evidence can
         // still be transferred, returned or disposed of.
-        Gate::authorize('work-on-case', $evidence->case);
+        Gate::authorize('view-case', $evidence->case);
 
         $validated = $request->validate([
             'action' => ['required', 'string', 'max:255'],
@@ -55,45 +48,6 @@ class EvidenceHistoryController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

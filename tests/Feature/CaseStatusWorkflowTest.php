@@ -178,11 +178,10 @@ class CaseStatusWorkflowTest extends TestCase
         $case = $this->makeCase('under_investigation');
 
         $this->actingAs($commander)
-            ->from(route('cases.show', $case))
             ->post(route('investigation-reports.store', $case), [
                 'report_summary' => 'Fictional report from outside the team.',
             ])
-            ->assertSessionHasErrors('report_summary');
+            ->assertForbidden();
 
         $this->assertDatabaseCount('investigation_reports', 0);
     }

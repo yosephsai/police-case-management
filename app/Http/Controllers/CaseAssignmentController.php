@@ -12,14 +12,6 @@ use Illuminate\Support\Facades\Gate;
 
 class CaseAssignmentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
     public function store(Request $request, PoliceCase $case)
     {
         Gate::authorize('view-case', $case);
@@ -80,38 +72,6 @@ class CaseAssignmentController extends Controller
         }
 
         return back()->with('success', 'Investigator assigned to case successfully.');
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
     }
 
     /**

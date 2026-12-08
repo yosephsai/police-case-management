@@ -49,11 +49,9 @@ class AppServiceProvider extends ServiceProvider
             return $case->assignments()->where('user_id', $user->id)->exists();
         });
 
+        // Recording investigation work requires being on the case team; seeing
+        // every case (view-all-cases) is oversight, not participation.
         Gate::define('work-on-case', function (User $user, PoliceCase $case) {
-            if ($user->hasPermission('view-all-cases')) {
-                return true;
-            }
-
             return $case->assignments()->where('user_id', $user->id)->exists();
         });
     }

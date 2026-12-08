@@ -25,6 +25,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Role descriptions (dashboard subtitle)
+    |--------------------------------------------------------------------------
+    */
+
+    'role_descriptions' => [
+        'admin' => 'Manage staff accounts, role permissions, system security, and audit oversight.',
+        'station_commander' => 'Oversee station complaints, case assignments, report approvals, and operational metrics.',
+        'supervisor' => 'Assign detectives, track active investigations, and review submitted reports.',
+        'reviewing_officer' => 'Review incoming complaints, record decisions, and convert approved complaints into cases.',
+        'reporting_officer' => 'Register new public complaints and monitor their review outcomes.',
+        'lead_detective' => 'Lead your assigned investigations, document evidence, and submit final reports.',
+        'investigator' => 'Record investigation activities, evidence, and witness/suspect details for assigned cases.',
+        'records_officer' => 'Maintain evidence chain-of-custody records, audit logs, and official summary exports.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Case team roles
     |--------------------------------------------------------------------------
     |
