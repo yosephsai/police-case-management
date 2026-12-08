@@ -11,7 +11,7 @@
 
 <h1>{{ __('Case :number', ['number' => $case->case_number]) }}</h1>
 <p class="print-muted">{{ $case->title }}</p>
-<p><strong>{{ __('Status:') }}</strong> {{ $statuses[$case->status] ?? ucfirst($case->status) }}</p>
+<p><strong>{{ __('Status:') }}</strong> {{ __($statuses[$case->status] ?? ucfirst($case->status)) }}</p>
 
 <section>
     <h2>{{ __('Case Information') }}</h2>
@@ -213,7 +213,7 @@
                     <tr>
                         <td>{{ $report->submitted_at }}</td>
                         <td>{{ $report->submittedBy?->name ?? __('Unknown') }}</td>
-                        <td>{{ ucfirst($report->review_status) }}</td>
+                        <td>{{ __(ucfirst($report->review_status)) }}</td>
                         <td>{{ $report->review_notes ?? '—' }}</td>
                         <td>{{ $report->reviewedBy?->name ?? '—' }}</td>
                     </tr>

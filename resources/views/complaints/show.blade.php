@@ -42,7 +42,7 @@
         <span class="workflow-step-num">{{ $step2Done ? '✓' : '2' }}</span>
         <div>
             <strong>{{ __('Review Decision') }}</strong>
-            <span class="form-help">{{ ucfirst($complaint->status) }}</span>
+            <span class="form-help">{{ __(ucfirst($complaint->status)) }}</span>
         </div>
     </div>
     <div class="workflow-step {{ $step3Done ? 'is-complete' : ($complaint->status === 'approved' ? 'is-active' : '') }}">
