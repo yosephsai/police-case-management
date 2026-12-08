@@ -35,7 +35,7 @@ class StaffController extends Controller
 
         if ($validated['role'] === 'admin' && ! $this->canManageAdmins()) {
             return back()->withInput()->withErrors([
-                'role' => 'Only an administrator can create administrator accounts.',
+                'role' => __('Only an administrator can create administrator accounts.'),
             ]);
         }
 
@@ -56,7 +56,7 @@ class StaffController extends Controller
         ]);
 
         return redirect()->route('staff.index')
-            ->with('success', 'Staff account created successfully.');
+            ->with('success', __('Staff account created successfully.'));
     }
 
     public function edit(User $staff)
@@ -82,19 +82,19 @@ class StaffController extends Controller
 
         if ($staff->id === auth()->id() && $validated['role'] !== $staff->role) {
             return back()->withErrors([
-                'role' => 'You cannot change your own role.',
+                'role' => __('You cannot change your own role.'),
             ]);
         }
 
         if ($validated['role'] === 'admin' && $staff->role !== 'admin' && ! $this->canManageAdmins()) {
             return back()->withErrors([
-                'role' => 'Only an administrator can grant the administrator role.',
+                'role' => __('Only an administrator can grant the administrator role.'),
             ]);
         }
 
         if ($this->isLastActiveAdmin($staff) && $validated['role'] !== 'admin') {
             return back()->withErrors([
-                'role' => 'The last active administrator cannot be given a different role.',
+                'role' => __('The last active administrator cannot be given a different role.'),
             ]);
         }
 
@@ -124,7 +124,7 @@ class StaffController extends Controller
         ]);
 
         return redirect()->route('staff.index')
-            ->with('success', 'Staff account updated successfully.');
+            ->with('success', __('Staff account updated successfully.'));
     }
 
     public function toggle(User $staff)
@@ -133,13 +133,13 @@ class StaffController extends Controller
 
         if ($staff->id === auth()->id()) {
             return back()->withErrors([
-                'staff' => 'You cannot deactivate your own account.',
+                'staff' => __('You cannot deactivate your own account.'),
             ]);
         }
 
         if ($this->isLastActiveAdmin($staff)) {
             return back()->withErrors([
-                'staff' => 'The last active administrator cannot be deactivated.',
+                'staff' => __('The last active administrator cannot be deactivated.'),
             ]);
         }
 
@@ -159,7 +159,7 @@ class StaffController extends Controller
         ]);
 
         return redirect()->route('staff.index')
-            ->with('success', 'Staff account status updated successfully.');
+            ->with('success', __('Staff account status updated successfully.'));
     }
 
     public function destroy(User $staff)
@@ -168,19 +168,19 @@ class StaffController extends Controller
 
         if ($staff->id === auth()->id()) {
             return back()->withErrors([
-                'staff' => 'You cannot delete your own account.',
+                'staff' => __('You cannot delete your own account.'),
             ]);
         }
 
         if ($this->isLastActiveAdmin($staff)) {
             return back()->withErrors([
-                'staff' => 'The last active administrator cannot be deleted.',
+                'staff' => __('The last active administrator cannot be deleted.'),
             ]);
         }
 
         if ($this->hasRecordedActivity($staff)) {
             return back()->withErrors([
-                'staff' => $staff->name . ' has recorded activity and cannot be deleted. Deactivate the account instead so the records stay traceable.',
+                'staff' => __(':name has recorded activity and cannot be deleted. Deactivate the account instead so the records stay traceable.', ['name' => $staff->name]),
             ]);
         }
 
@@ -197,7 +197,7 @@ class StaffController extends Controller
         ]);
 
         return redirect()->route('staff.index')
-            ->with('success', 'Staff account deleted successfully.');
+            ->with('success', __('Staff account deleted successfully.'));
     }
 
     /**

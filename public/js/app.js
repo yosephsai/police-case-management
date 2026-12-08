@@ -1,3 +1,12 @@
+// Translate a UI string using the table the layout provides (partials/js-translations).
+function t(key, replacements) {
+    let text = (window.PCMS_I18N && window.PCMS_I18N[key]) || key;
+    Object.keys(replacements || {}).forEach(function (name) {
+        text = text.split(':' + name).join(replacements[name]);
+    });
+    return text;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const body = document.body;
     const mobileQuery = window.matchMedia('(max-width: 900px)');
@@ -44,12 +53,12 @@ document.addEventListener('DOMContentLoaded', function () {
         backdrop.innerHTML =
             '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">' +
             '<div class="modal-header">' +
-            '<h2 class="modal-title" id="confirm-modal-title">Confirm Action</h2>' +
+            '<h2 class="modal-title" id="confirm-modal-title">' + t('Confirm Action') + '</h2>' +
             '</div>' +
             '<div class="modal-body"><p id="confirm-modal-message"></p></div>' +
             '<div class="modal-footer">' +
-            '<button type="button" class="btn btn--outline" data-confirm-cancel>Cancel</button>' +
-            '<button type="button" class="btn btn--primary" data-confirm-accept>Confirm</button>' +
+            '<button type="button" class="btn btn--outline" data-confirm-cancel>' + t('Cancel') + '</button>' +
+            '<button type="button" class="btn btn--primary" data-confirm-accept>' + t('Confirm') + '</button>' +
             '</div>' +
             '</div>';
         document.body.appendChild(backdrop);
@@ -94,11 +103,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         previousFocus = document.activeElement;
-        confirmModal.querySelector('#confirm-modal-title').textContent = options.title || 'Confirm Action';
-        confirmModal.querySelector('#confirm-modal-message').textContent = options.message || 'Are you sure you want to continue?';
+        confirmModal.querySelector('#confirm-modal-title').textContent = options.title || t('Confirm Action');
+        confirmModal.querySelector('#confirm-modal-message').textContent = options.message || t('Are you sure you want to continue?');
 
         const acceptBtn = confirmModal.querySelector('[data-confirm-accept]');
-        acceptBtn.textContent = options.okLabel || 'Confirm';
+        acceptBtn.textContent = options.okLabel || t('Confirm');
         acceptBtn.className = 'btn ' + (options.danger ? 'btn--danger' : 'btn--primary');
 
         confirmModal.classList.add('is-open');
@@ -112,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function resolveConfirmOptions(element) {
         let message = element.getAttribute('data-confirm');
-        let okLabel = element.getAttribute('data-confirm-ok') || 'Confirm';
+        let okLabel = element.getAttribute('data-confirm-ok') || t('Confirm');
         let danger = element.getAttribute('data-confirm-variant') === 'danger';
         const selectSelector = element.getAttribute('data-confirm-select');
 
@@ -124,14 +133,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     message = dynamicMessage;
                 }
                 if (select.value === 'approved') {
-                    okLabel = 'Approve';
+                    okLabel = t('Approve');
                 } else if (select.value === 'rejected') {
-                    okLabel = 'Reject';
+                    okLabel = t('Reject');
                     danger = true;
                 } else if (select.value === 'accepted') {
-                    okLabel = 'Accept';
+                    okLabel = t('Accept');
                 } else if (select.value === 'returned') {
-                    okLabel = 'Return';
+                    okLabel = t('Return');
                     danger = true;
                 }
             }
@@ -142,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         return {
-            title: element.getAttribute('data-confirm-title') || 'Confirm Action',
+            title: element.getAttribute('data-confirm-title') || t('Confirm Action'),
             message: message,
             okLabel: okLabel,
             danger: danger,
@@ -153,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const button = form.querySelector('[type="submit"]');
         if (button && !button.disabled) {
             button.disabled = true;
-            button.textContent = 'Working…';
+            button.textContent = t('Working…');
         }
     }
 
@@ -264,8 +273,8 @@ document.addEventListener('DOMContentLoaded', function () {
             reviewReasonInput.required = isRejected;
             if (reasonHint) {
                 reasonHint.textContent = isRejected
-                    ? '(required for rejection)'
-                    : '(optional for approval, required for rejection)';
+                    ? t('(required for rejection)')
+                    : t('(optional for approval, required for rejection)');
             }
         };
 
@@ -316,10 +325,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
             if (maxBytes > 0 && file.size > maxBytes) {
                 const maxMb = (maxBytes / (1024 * 1024)).toFixed(1);
-                meta.textContent = file.name + ' (' + sizeMb + ' MB) exceeds the server upload limit (' + maxMb + ' MB). Please choose a smaller file.';
+                meta.textContent = t(':name (:size MB) exceeds the server upload limit (:max MB). Please choose a smaller file.', { name: file.name, size: sizeMb, max: maxMb });
                 meta.classList.add('is-error');
             } else {
-                meta.textContent = 'Selected: ' + file.name + ' (' + sizeMb + ' MB)';
+                meta.textContent = t('Selected: :name (:size MB)', { name: file.name, size: sizeMb });
                 meta.classList.remove('is-error');
             }
         });
@@ -335,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const hidden = !target.hidden;
             target.hidden = hidden;
             button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-            button.textContent = hidden ? 'Show Preview' : 'Hide Preview';
+            button.textContent = hidden ? t('Show Preview') : t('Hide Preview');
         });
     });
 });
@@ -356,7 +365,7 @@ document.querySelectorAll('[data-phone-digits]').forEach(function (input) {
     const toggle = document.querySelector('[data-theme-toggle]');
 
     function labelFor(theme) {
-        return theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+        return theme === 'dark' ? t('Switch to light theme') : t('Switch to dark theme');
     }
 
     const current = document.documentElement.dataset.theme || 'light';

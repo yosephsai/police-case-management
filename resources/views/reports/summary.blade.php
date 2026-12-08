@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Administrative Summary')
-@section('heading', 'Reports')
+@section('title', __('Administrative Summary'))
+@section('heading', __('Reports'))
 
 @section('content')
 
@@ -11,37 +11,37 @@
 
 <header class="print-header">
     <div>
-        <span class="print-eyebrow">Ethiopian Federal Police · Official Summary</span>
-        <h1>Administrative Summary</h1>
-        <p class="print-muted">Operational overview of complaints, active investigations, evidence, and staff records.</p>
+        <span class="print-eyebrow">{{ __('Ethiopian Federal Police · Official Summary') }}</span>
+        <h1>{{ __('Administrative Summary') }}</h1>
+        <p class="print-muted">{{ __('Operational overview of complaints, active investigations, evidence, and staff records.') }}</p>
     </div>
     <div class="print-meta-box">
-        <div><strong>Generated:</strong> {{ now()->format('d M Y, H:i') }}</div>
-        <div><strong>Prepared by:</strong> {{ auth()->user()->name }} ({{ auth()->user()->roleLabel() }})</div>
+        <div><strong>{{ __('Generated:') }}</strong> {{ now()->format('d M Y, H:i') }}</div>
+        <div><strong>{{ __('Prepared by:') }}</strong> {{ auth()->user()->name }} ({{ __(auth()->user()->roleLabel()) }})</div>
     </div>
 </header>
 
-<section aria-label="Totals">
-    <h2>System Totals</h2>
+<section aria-label="{{ __('Totals') }}">
+    <h2>{{ __('System Totals') }}</h2>
     <div class="print-kpi-grid">
         <div class="print-kpi">
-            <div class="print-kpi-label">Complaints</div>
+            <div class="print-kpi-label">{{ __('Complaints') }}</div>
             <div class="print-kpi-value">{{ $totals['complaints'] }}</div>
         </div>
         <div class="print-kpi">
-            <div class="print-kpi-label">Cases</div>
+            <div class="print-kpi-label">{{ __('Cases') }}</div>
             <div class="print-kpi-value">{{ $totals['cases'] }}</div>
         </div>
         <div class="print-kpi">
-            <div class="print-kpi-label">Evidence Records</div>
+            <div class="print-kpi-label">{{ __('Evidence Records') }}</div>
             <div class="print-kpi-value">{{ $totals['evidences'] }}</div>
         </div>
         <div class="print-kpi">
-            <div class="print-kpi-label">Staff Accounts</div>
+            <div class="print-kpi-label">{{ __('Staff Accounts') }}</div>
             <div class="print-kpi-value">{{ $totals['staff'] }}</div>
         </div>
         <div class="print-kpi">
-            <div class="print-kpi-label">Reports Awaiting Review</div>
+            <div class="print-kpi-label">{{ __('Reports Awaiting Review') }}</div>
             <div class="print-kpi-value">{{ $pendingReports }}</div>
         </div>
     </div>
@@ -49,13 +49,13 @@
 
 <div class="print-grid-2">
     <section class="print-panel">
-        <h2>Complaints by Status</h2>
+        <h2>{{ __('Complaints by Status') }}</h2>
         @if($complaintStatuses->isEmpty())
-            <p class="print-muted">No complaints registered.</p>
+            <p class="print-muted">{{ __('No complaints registered.') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Status</th><th class="text-right">Count</th></tr></thead>
+                    <thead><tr><th>{{ __('Status') }}</th><th class="text-right">{{ __('Count') }}</th></tr></thead>
                     <tbody>
                         @foreach($complaintStatuses as $status => $total)
                             <tr>
@@ -70,13 +70,13 @@
     </section>
 
     <section class="print-panel">
-        <h2>Cases by Status</h2>
+        <h2>{{ __('Cases by Status') }}</h2>
         @if($caseStatuses->isEmpty())
-            <p class="print-muted">No cases created.</p>
+            <p class="print-muted">{{ __('No cases created.') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Status</th><th class="text-right">Count</th></tr></thead>
+                    <thead><tr><th>{{ __('Status') }}</th><th class="text-right">{{ __('Count') }}</th></tr></thead>
                     <tbody>
                         @foreach($caseStatuses as $status => $total)
                             <tr>
@@ -92,14 +92,14 @@
 </div>
 
 <section class="print-panel">
-    <h2>Recent Cases</h2>
+    <h2>{{ __('Recent Cases') }}</h2>
     @if($recentCases->isEmpty())
-        <p class="print-muted">No cases created.</p>
+        <p class="print-muted">{{ __('No cases created.') }}</p>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>Case Number</th><th>Title</th><th>Status</th><th>Opened At</th></tr>
+                    <tr><th>{{ __('Case Number') }}</th><th>{{ __('Title') }}</th><th>{{ __('Status') }}</th><th>{{ __('Opened At') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach($recentCases as $case)
@@ -117,7 +117,7 @@
 </section>
 
 <p class="print-footer-note">
-    This summary is generated from application data for administrative review and is not a legal document.
+    {{ __('This summary is generated from application data for administrative review and is not a legal document.') }}
 </p>
 
 </article>

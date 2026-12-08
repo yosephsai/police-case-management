@@ -32,7 +32,7 @@ class AuthController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'This account has been deactivated.',
+                    'email' => __('This account has been deactivated.'),
                 ])->onlyInput('email');
             }
 
@@ -60,7 +60,7 @@ class AuthController extends Controller
         );
 
         return back()->withErrors([
-            'email' => 'The provided login details are incorrect.',
+            'email' => __('The provided login details are incorrect.'),
         ])->onlyInput('email');
     }
 

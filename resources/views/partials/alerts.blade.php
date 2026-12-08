@@ -16,7 +16,7 @@
     <div class="alert alert--danger" role="alert">
         @include('partials.icon', ['name' => 'warning'])
         <div>
-            <strong>Please review the following:</strong>
+            <strong>{{ __('Please review the following:') }}</strong>
             <ul class="alert-list">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>

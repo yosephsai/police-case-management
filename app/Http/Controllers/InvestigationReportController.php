@@ -18,8 +18,8 @@ class InvestigationReportController extends Controller
         $validated = $request->validate([
             'report_summary' => ['required', 'string', 'min:10'],
         ], [
-            'report_summary.required' => 'Please provide a summary of the investigation findings.',
-            'report_summary.min' => 'The investigation report summary must be at least 10 characters.',
+            'report_summary.required' => __('Please provide a summary of the investigation findings.'),
+            'report_summary.min' => __('The investigation report summary must be at least 10 characters.'),
         ]);
 
         $error = DB::transaction(function () use ($case, $validated) {
@@ -28,13 +28,13 @@ class InvestigationReportController extends Controller
 
             // Seeing every case is not enough: the submitter must be on the case team.
             if (! $case->assignments()->where('user_id', auth()->id())->exists()) {
-                return 'Only an investigator assigned to this case can submit its report.';
+                return __('Only an investigator assigned to this case can submit its report.');
             }
 
             if (! in_array($case->status, PoliceCase::REPORTABLE_STATUSES, true)) {
                 return $case->status === 'pending_review'
-                    ? 'A report for this case is already awaiting supervisory review.'
-                    : 'A report cannot be submitted while the case is "' . $case->statusLabel() . '".';
+                    ? __('A report for this case is already awaiting supervisory review.')
+                    : __('A report cannot be submitted while the case is ":status".', ['status' => __($case->statusLabel())]);
             }
 
             $report = InvestigationReport::create([
@@ -62,7 +62,7 @@ class InvestigationReportController extends Controller
             return back()->withErrors(['report_summary' => $error]);
         }
 
-        return back()->with('success', 'Investigation report submitted successfully.');
+        return back()->with('success', __('Investigation report submitted successfully.'));
     }
 
     public function review(Request $request, InvestigationReport $report)
@@ -78,11 +78,11 @@ class InvestigationReportController extends Controller
             $report = InvestigationReport::lockForUpdate()->findOrFail($report->id);
 
             if ($report->review_status !== 'pending') {
-                return 'This investigation report has already been reviewed.';
+                return __('This investigation report has already been reviewed.');
             }
 
             if ($report->submitted_by === auth()->id()) {
-                return 'You cannot review a report you submitted.';
+                return __('You cannot review a report you submitted.');
             }
 
             $report->update([
@@ -121,6 +121,6 @@ class InvestigationReportController extends Controller
             return back()->withErrors(['report' => $error]);
         }
 
-        return back()->with('success', 'Investigation report review saved successfully.');
+        return back()->with('success', __('Investigation report review saved successfully.'));
     }
 }

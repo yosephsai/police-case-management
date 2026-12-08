@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <title>@yield('title') - {{ config('app.name', 'Police Case Management') }}</title>
+    <title>@yield('title') - {{ __(config('app.name', 'Police Case Management')) }}</title>
     <script>
         (function () {
             var stored = localStorage.getItem('pcms-theme');
@@ -16,7 +16,7 @@
 </head>
 
 <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">{{ __('Skip to content') }}</a>
 
     <div class="auth-theme-toggle">
         @include('partials.language-switcher', ['idSuffix' => 'auth'])
@@ -27,10 +27,10 @@
         <aside class="auth-aside">
             <div class="auth-aside-brand">
                 <img src="{{ asset('assets/adama-police-logo.png') }}"
-                     alt="Adama / Oromia Police emblem" class="auth-emblem-small">
+                     alt="{{ __('Adama / Oromia Police emblem') }}" class="auth-emblem-small">
                 <span class="auth-aside-brand-text">
-                    <span class="auth-aside-brand-name">Police Case Management</span>
-                    <span class="auth-aside-brand-sub">Adama · Oromia Police</span>
+                    <span class="auth-aside-brand-name">{{ __('Police Case Management') }}</span>
+                    <span class="auth-aside-brand-sub">{{ __('Adama · Oromia Police') }}</span>
                 </span>
             </div>
 
@@ -39,7 +39,7 @@
                     <img src="{{ asset('assets/adama-police-logo.png') }}" alt="" aria-hidden="true">
                 </div>
                 <h1>{{ __('Adama Police Management System') }}</h1>
-                <p class="auth-aside-slogan">&ldquo;Service with integrity. Records with accountability.&rdquo;</p>
+                <p class="auth-aside-slogan">{{ __('“Service with integrity. Records with accountability.”') }}</p>
             </div>
         </aside>
 
@@ -51,6 +51,7 @@
         </main>
     </div>
 
+    @include('partials.js-translations')
     <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

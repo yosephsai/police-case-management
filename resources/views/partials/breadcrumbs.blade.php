@@ -47,16 +47,16 @@
     }
 @endphp
 
-<nav class="breadcrumbs" aria-label="Breadcrumb">
+<nav class="breadcrumbs" aria-label="{{ __('Breadcrumb') }}">
     @foreach($trail as $index => $crumb)
         @if($index > 0)
             <span class="breadcrumb-sep" aria-hidden="true">/</span>
         @endif
 
         @if($crumb['url'])
-            <a href="{{ $crumb['url'] }}">{{ $crumb['label'] }}</a>
+            <a href="{{ $crumb['url'] }}">{{ __($crumb['label']) }}</a>
         @else
-            <span class="breadcrumb-current" aria-current="page">{{ $crumb['label'] }}</span>
+            <span class="breadcrumb-current" aria-current="page">{{ __($crumb['label']) }}</span>
         @endif
     @endforeach
 </nav>

@@ -61,7 +61,7 @@ class PermissionController extends Controller
             'details' => 'Role permission overrides updated by administrator.',
         ]);
 
-        return back()->with('success', 'Permission settings updated successfully.');
+        return back()->with('success', __('Permission settings updated successfully.'));
     }
 
     public function editUser(User $staff, PermissionService $permissions)
@@ -118,6 +118,6 @@ class PermissionController extends Controller
             'details' => 'Permission overrides updated for ' . $staff->name . ' (' . $staff->email . ').',
         ]);
 
-        return back()->with('success', 'User permissions updated successfully.');
+        return back()->with('success', __('User permissions updated successfully.'));
     }
 }

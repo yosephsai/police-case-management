@@ -17,7 +17,7 @@ class InvestigationActivityController extends Controller
 
         if ($case->isConcluded()) {
             return back()->withErrors([
-                'activity_type' => 'This case is concluded; no further activities can be recorded.',
+                'activity_type' => __('This case is concluded; no further activities can be recorded.'),
             ]);
         }
 
@@ -26,7 +26,7 @@ class InvestigationActivityController extends Controller
             'description' => ['required', 'string'],
             'activity_date' => ['required', 'date', 'before_or_equal:now'],
         ], [
-            'activity_date.before_or_equal' => 'The activity date cannot be in the future.',
+            'activity_date.before_or_equal' => __('The activity date cannot be in the future.'),
         ]);
 
         DB::transaction(function () use ($case, $validated) {
@@ -51,6 +51,6 @@ class InvestigationActivityController extends Controller
             }
         });
 
-        return back()->with('success', 'Investigation activity recorded successfully.');
+        return back()->with('success', __('Investigation activity recorded successfully.'));
     }
 }

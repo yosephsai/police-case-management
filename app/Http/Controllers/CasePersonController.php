@@ -18,7 +18,7 @@ class CasePersonController extends Controller
 
         if ($case->isConcluded()) {
             return back()->withErrors([
-                'full_name' => 'This case is concluded; no further people can be added.',
+                'full_name' => __('This case is concluded; no further people can be added.'),
             ]);
         }
 
@@ -47,7 +47,7 @@ class CasePersonController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Person associated with case successfully.');
+        return back()->with('success', __('Person associated with case successfully.'));
     }
 
     /**

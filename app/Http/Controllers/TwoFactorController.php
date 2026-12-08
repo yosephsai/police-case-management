@@ -42,7 +42,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if (! $user->two_factor_secret || ! Totp::verify($user->two_factor_secret, $request->input('code'))) {
-            return back()->withErrors(['code' => 'That authentication code is invalid.']);
+            return back()->withErrors(['code' => __('That authentication code is invalid.')]);
         }
 
         $codes = Totp::recoveryCodes();
@@ -61,7 +61,7 @@ class TwoFactorController extends Controller
         ]);
 
         return redirect()->route('two-factor.show')
-            ->with('success', 'Two-factor authentication enabled.')
+            ->with('success', __('Two-factor authentication enabled.'))
             ->with('two_factor_recovery_codes', $codes);
     }
 
@@ -88,7 +88,7 @@ class TwoFactorController extends Controller
         ]);
 
         return redirect()->route('two-factor.show')
-            ->with('success', 'Two-factor authentication disabled.');
+            ->with('success', __('Two-factor authentication disabled.'));
     }
 
     public function regenerateRecoveryCodes(Request $request)
@@ -100,7 +100,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if (! $user->hasTwoFactorEnabled()) {
-            return back()->withErrors(['password' => 'Enable two-factor authentication first.']);
+            return back()->withErrors(['password' => __('Enable two-factor authentication first.')]);
         }
 
         $codes = Totp::recoveryCodes();
@@ -118,7 +118,7 @@ class TwoFactorController extends Controller
         ]);
 
         return redirect()->route('two-factor.show')
-            ->with('success', 'Recovery codes regenerated.')
+            ->with('success', __('Recovery codes regenerated.'))
             ->with('two_factor_recovery_codes', $codes);
     }
 
@@ -153,7 +153,7 @@ class TwoFactorController extends Controller
             $request->session()->forget('two_factor.user_id');
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Your sign-in session has expired. Please sign in again.',
+                'email' => __('Your sign-in session has expired. Please sign in again.'),
             ]);
         }
 
@@ -185,7 +185,7 @@ class TwoFactorController extends Controller
         }
 
         if (! $valid) {
-            return back()->withErrors(['code' => 'That authentication code is invalid.']);
+            return back()->withErrors(['code' => __('That authentication code is invalid.')]);
         }
 
         $remember = (bool) $request->session()->pull('two_factor.remember', false);

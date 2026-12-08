@@ -25,7 +25,7 @@ class CaseAssignmentController extends Controller
 
         if (! $assignee || ! $assignee->is_active || $assignmentRole === null) {
             return back()->withErrors([
-                'user_id' => 'Only active lead detectives or assistant investigators can be assigned to a case.',
+                'user_id' => __('Only active lead detectives or assistant investigators can be assigned to a case.'),
             ]);
         }
 
@@ -34,15 +34,15 @@ class CaseAssignmentController extends Controller
             $case = PoliceCase::lockForUpdate()->findOrFail($case->id);
 
             if ($case->isConcluded()) {
-                return ['user_id', 'This case is concluded; the team can no longer change.'];
+                return ['user_id', __('This case is concluded; the team can no longer change.')];
             }
 
             if ($case->assignments()->where('user_id', $assignee->id)->exists()) {
-                return ['user_id', 'This investigator has already been assigned to this case.'];
+                return ['user_id', __('This investigator has already been assigned to this case.')];
             }
 
             if ($assignmentRole === 'lead' && $case->hasLead()) {
-                return ['role', 'This case already has a lead investigator.'];
+                return ['role', __('This case already has a lead investigator.')];
             }
 
             $assignment = CaseAssignment::create([
@@ -71,7 +71,7 @@ class CaseAssignmentController extends Controller
             return back()->withErrors([$error[0] => $error[1]]);
         }
 
-        return back()->with('success', 'Investigator assigned to case successfully.');
+        return back()->with('success', __('Investigator assigned to case successfully.'));
     }
 
     /**
@@ -85,13 +85,13 @@ class CaseAssignmentController extends Controller
 
         if ($case->isConcluded()) {
             return back()->withErrors([
-                'user_id' => 'This case is concluded; the team can no longer change.',
+                'user_id' => __('This case is concluded; the team can no longer change.'),
             ]);
         }
 
         if ($assignment->role === 'lead' && $case->status === 'pending_review') {
             return back()->withErrors([
-                'user_id' => 'The lead investigator cannot be removed while their report is awaiting review.',
+                'user_id' => __('The lead investigator cannot be removed while their report is awaiting review.'),
             ]);
         }
 
@@ -116,6 +116,6 @@ class CaseAssignmentController extends Controller
         });
 
         return redirect(route('cases.show', $case) . '#section-team')
-            ->with('success', 'Investigator unassigned from case successfully.');
+            ->with('success', __('Investigator unassigned from case successfully.'));
     }
 }

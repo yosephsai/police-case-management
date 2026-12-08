@@ -37,7 +37,7 @@ class EvidenceController extends Controller
 
         if ($case->isConcluded()) {
             return back()->withErrors([
-                'evidence_number' => 'This case is concluded; no further evidence can be added.',
+                'evidence_number' => __('This case is concluded; no further evidence can be added.'),
             ]);
         }
 
@@ -49,10 +49,10 @@ class EvidenceController extends Controller
             'collected_at' => ['required', 'date', 'before_or_equal:today'],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,webp,gif,doc,docx,txt'],
         ], [
-            'collected_at.before_or_equal' => 'The collection date cannot be in the future.',
-            'attachment.mimes' => 'Supported attachment formats: PDF, JPG, JPEG, PNG, WEBP, GIF, DOC, DOCX, or TXT.',
-            'attachment.max' => 'The attachment may not be larger than 10 MB.',
-            'attachment.uploaded' => 'The attachment could not be uploaded. Check that the file is within the server upload limit.',
+            'collected_at.before_or_equal' => __('The collection date cannot be in the future.'),
+            'attachment.mimes' => __('Supported attachment formats: PDF, JPG, JPEG, PNG, WEBP, GIF, DOC, DOCX, or TXT.'),
+            'attachment.max' => __('The attachment may not be larger than 10 MB.'),
+            'attachment.uploaded' => __('The attachment could not be uploaded. Check that the file is within the server upload limit.'),
         ]);
 
         $attachmentPath = $request->hasFile('attachment')
@@ -90,6 +90,6 @@ class EvidenceController extends Controller
         }
 
         return redirect(route('cases.show', $case) . '#section-evidence')
-            ->with('success', 'Evidence recorded successfully.');
+            ->with('success', __('Evidence recorded successfully.'));
     }
 }

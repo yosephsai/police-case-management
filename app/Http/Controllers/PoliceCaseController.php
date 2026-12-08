@@ -129,7 +129,7 @@ class PoliceCaseController extends Controller
                 'string',
             ],
         ], [
-            'notes.required' => 'Record the documented decision or information that supports this outcome.',
+            'notes.required' => __('Record the documented decision or information that supports this outcome.'),
         ]);
 
         $changed = DB::transaction(function () use ($case, $validated) {
@@ -146,10 +146,10 @@ class PoliceCaseController extends Controller
 
         if (! $changed) {
             return back()->withErrors([
-                'to_status' => 'That status change is not permitted from the current case status.',
+                'to_status' => __('That status change is not permitted from the current case status.'),
             ]);
         }
 
-        return back()->with('success', 'Case status updated successfully.');
+        return back()->with('success', __('Case status updated successfully.'));
     }
 }

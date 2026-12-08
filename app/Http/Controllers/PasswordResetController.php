@@ -26,12 +26,12 @@ class PasswordResetController extends Controller
 
         if ($status === Password::RESET_THROTTLED) {
             return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Please wait before requesting another reset link.']);
+                ->withErrors(['email' => __('Please wait before requesting another reset link.')]);
         }
 
         return back()->with(
             'status',
-            'If that email belongs to an account, a reset link has been sent.'
+            __('If that email belongs to an account, a reset link has been sent.')
         );
     }
 
@@ -71,7 +71,7 @@ class PasswordResetController extends Controller
 
         if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('login')
-                ->with('status', 'Your password has been reset. You can now sign in.');
+                ->with('status', __('Your password has been reset. You can now sign in.'));
         }
 
         return back()->withInput($request->only('email'))

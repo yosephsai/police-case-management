@@ -1,16 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Permissions')
-@section('heading', 'Permissions')
+@section('title', __('Permissions'))
+@section('heading', __('Permissions'))
 
 @section('content')
 
 <div class="page-header">
     <div class="page-header-text">
-        <h1>Role Permissions</h1>
+        <h1>{{ __('Role Permissions') }}</h1>
         <p class="page-subtitle">
-            Configure which capabilities each role holds. Checked values reflect effective permissions,
-            including any overrides. The permission editor itself is locked to the System Administrator.
+            {{ __('Configure which capabilities each role holds. Checked values reflect effective permissions, including any overrides. The permission editor itself is locked to the System Administrator.') }}
         </p>
     </div>
 </div>
@@ -24,9 +23,9 @@
             <table class="table table--compact">
                 <thead>
                     <tr>
-                        <th scope="col">Permission</th>
+                        <th scope="col">{{ __('Permission') }}</th>
                         @foreach($roles as $role => $roleLabel)
-                            <th scope="col" class="text-center">{{ $roleLabel }}</th>
+                            <th scope="col" class="text-center">{{ __($roleLabel) }}</th>
                         @endforeach
                     </tr>
                 </thead>
@@ -34,7 +33,7 @@
                     @foreach($permissionMap as $permission => $defaultRoles)
                         <tr>
                             <td>
-                                <strong>{{ $labels[$permission] ?? $permission }}</strong>
+                                <strong>{{ __($labels[$permission] ?? $permission) }}</strong>
                                 <div class="form-help">{{ $permission }}</div>
                             </td>
 
@@ -47,12 +46,12 @@
 
                                 <td class="text-center">
                                     @if($permission === 'manage-permissions')
-                                        <span class="muted">Locked</span>
+                                        <span class="muted">{{ __('Locked') }}</span>
                                     @else
                                         <input type="checkbox" class="input-checkbox"
                                                name="permissions[{{ $role }}][{{ $permission }}]"
                                                value="1"
-                                               aria-label="{{ $roleLabel }}: {{ $labels[$permission] ?? $permission }}"
+                                               aria-label="{{ __($roleLabel) }}: {{ __($labels[$permission] ?? $permission) }}"
                                                @checked($checked)>
                                     @endif
                                 </td>
@@ -65,7 +64,7 @@
     </section>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn--primary">Save Permissions</button>
+        <button type="submit" class="btn btn--primary">{{ __('Save Permissions') }}</button>
     </div>
 </form>
 

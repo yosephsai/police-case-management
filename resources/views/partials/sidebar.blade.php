@@ -1,17 +1,17 @@
-<aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+<aside class="sidebar" id="appSidebar" aria-label="{{ __('Main navigation') }}">
     <a class="sidebar-brand" href="{{ route('role.dashboard', ['rolePath' => auth()->user()->roleSlug()]) }}">
         <span class="sidebar-brand-mark">@include('partials.icon', ['name' => 'shield'])</span>
         <span class="sidebar-brand-text">
-            <span class="sidebar-brand-name">Police Case Management</span>
-            <span class="sidebar-brand-sub">Case administration</span>
+            <span class="sidebar-brand-name">{{ __('Police Case Management') }}</span>
+            <span class="sidebar-brand-sub">{{ __('Case administration') }}</span>
         </span>
     </a>
 
-    <button type="button" class="sidebar-close" data-sidebar-close aria-label="Close navigation">
+    <button type="button" class="sidebar-close" data-sidebar-close aria-label="{{ __('Close navigation') }}">
         @include('partials.icon', ['name' => 'close'])
     </button>
 
-    <nav class="sidebar-nav" aria-label="Primary">
+    <nav class="sidebar-nav" aria-label="{{ __('Primary') }}">
         <div class="sidebar-section">
             <p class="sidebar-section-title">{{ __('Overview') }}</p>
             <a class="nav-item {{ request()->routeIs('dashboard', 'role.dashboard') ? 'active' : '' }}"

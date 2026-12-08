@@ -23,7 +23,7 @@ class EvidenceHistoryController extends Controller
             'notes' => ['nullable', 'string'],
             'handled_at' => ['required', 'date', 'before_or_equal:now'],
         ], [
-            'handled_at.before_or_equal' => 'The handling date cannot be in the future.',
+            'handled_at.before_or_equal' => __('The handling date cannot be in the future.'),
         ]);
 
         DB::transaction(function () use ($evidence, $validated) {
@@ -44,7 +44,7 @@ class EvidenceHistoryController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Evidence handling recorded successfully.');
+        return back()->with('success', __('Evidence handling recorded successfully.'));
     }
 
     /**

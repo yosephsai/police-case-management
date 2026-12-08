@@ -85,8 +85,8 @@ class ComplaintController extends Controller
             'incident_description' => ['required', 'string'],
             'incident_date' => ['required', 'date', 'before_or_equal:today'],
         ], [
-            'complainant_phone.regex' => 'Enter a 9-digit phone number, or the full +251 number.',
-            'incident_date.before_or_equal' => 'The incident date cannot be in the future.',
+            'complainant_phone.regex' => __('Enter a 9-digit phone number, or the full +251 number.'),
+            'incident_date.before_or_equal' => __('The incident date cannot be in the future.'),
         ]);
 
         if (! empty($validated['complainant_phone'])) {
@@ -113,7 +113,7 @@ class ComplaintController extends Controller
         ]);
 
         return redirect()->route('complaints.index')
-            ->with('success', 'Complaint registered successfully.');
+            ->with('success', __('Complaint registered successfully.'));
     }
 
     public function show(Request $request, Complaint $complaint)
@@ -139,11 +139,11 @@ class ComplaintController extends Controller
             $complaint = Complaint::lockForUpdate()->findOrFail($complaint->id);
 
             if ($complaint->status !== 'pending') {
-                return 'This complaint has already been reviewed.';
+                return __('This complaint has already been reviewed.');
             }
 
             if ($complaint->registered_by === auth()->id()) {
-                return 'You cannot review a complaint you registered.';
+                return __('You cannot review a complaint you registered.');
             }
 
             $complaint->update([
@@ -174,7 +174,7 @@ class ComplaintController extends Controller
         }
 
          return redirect()->route('complaints.show', $complaint)
-            ->with('success', 'Complaint review saved successfully.');
+            ->with('success', __('Complaint review saved successfully.'));
     }
 
     public function convertToCase(Request $request, Complaint $complaint)
@@ -185,11 +185,11 @@ class ComplaintController extends Controller
             $complaint = Complaint::lockForUpdate()->findOrFail($complaint->id);
 
             if ($complaint->status !== 'approved') {
-                return 'Only approved complaints can be converted into cases.';
+                return __('Only approved complaints can be converted into cases.');
             }
 
             if (PoliceCase::where('complaint_id', $complaint->id)->exists()) {
-                return 'A case has already been created for this complaint.';
+                return __('A case has already been created for this complaint.');
             }
 
             $case = PoliceCase::create([
@@ -226,6 +226,6 @@ class ComplaintController extends Controller
         }
 
         return redirect()->route('cases.show', $case)
-            ->with('success', 'Complaint successfully converted into a case.');
+            ->with('success', __('Complaint successfully converted into a case.'));
     }
 }

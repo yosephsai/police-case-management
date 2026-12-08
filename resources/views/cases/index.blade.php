@@ -1,48 +1,48 @@
 @extends('layouts.app')
 
-@section('title', 'Cases')
-@section('heading', 'Cases')
+@section('title', __('Cases'))
+@section('heading', __('Cases'))
 
 @section('content')
 
 <div class="page-header">
     <div class="page-header-text">
-        <h1>Case Management</h1>
-        <p class="page-subtitle">Cases created from approved complaints.</p>
+        <h1>{{ __('Case Management') }}</h1>
+        <p class="page-subtitle">{{ __('Cases created from approved complaints.') }}</p>
     </div>
     <div class="page-actions">
-        <a href="{{ route('complaints.index') }}" class="btn btn--outline">View Complaints</a>
+        <a href="{{ route('complaints.index') }}" class="btn btn--outline">{{ __('View Complaints') }}</a>
     </div>
 </div>
 
 <form method="GET" action="{{ route('cases.index') }}" class="filter-bar">
     <div class="form-field">
-        <label class="form-label" for="case-search">Search</label>
+        <label class="form-label" for="case-search">{{ __('Search') }}</label>
         <input id="case-search" type="search" name="search" class="input"
-               placeholder="Case number or title" value="{{ request('search') }}">
+               placeholder="{{ __('Case number or title') }}" value="{{ request('search') }}">
     </div>
     <div class="form-field">
-        <label class="form-label" for="case-status">Status</label>
+        <label class="form-label" for="case-status">{{ __('Status') }}</label>
         <select id="case-status" name="status" class="select">
-            <option value="">All statuses</option>
+            <option value="">{{ __('All statuses') }}</option>
             @foreach($statuses as $statusValue => $statusLabel)
-                <option value="{{ $statusValue }}" @selected(request('status') === $statusValue)>{{ $statusLabel }}</option>
+                <option value="{{ $statusValue }}" @selected(request('status') === $statusValue)>{{ __($statusLabel) }}</option>
             @endforeach
         </select>
     </div>
     <div class="form-field">
-        <label class="form-label" for="case-from">Opened from</label>
+        <label class="form-label" for="case-from">{{ __('Opened from') }}</label>
         <input id="case-from" type="date" name="from" class="input" value="{{ request('from') }}">
         @include('partials.field-error', ['field' => 'from'])
     </div>
     <div class="form-field">
-        <label class="form-label" for="case-to">Opened to</label>
+        <label class="form-label" for="case-to">{{ __('Opened to') }}</label>
         <input id="case-to" type="date" name="to" class="input" value="{{ request('to') }}">
         @include('partials.field-error', ['field' => 'to'])
     </div>
     <div class="filter-actions">
-        <button type="submit" class="btn btn--primary">Filter</button>
-        <a href="{{ route('cases.index') }}" class="btn btn--outline">Reset</a>
+        <button type="submit" class="btn btn--primary">{{ __('Filter') }}</button>
+        <a href="{{ route('cases.index') }}" class="btn btn--outline">{{ __('Reset') }}</a>
     </div>
 </form>
 
@@ -51,15 +51,15 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th scope="col">Case Number</th>
-                    <th scope="col">Title</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="text-center">Assignments</th>
-                    <th scope="col" class="text-center">Activities</th>
-                    <th scope="col" class="text-center">Evidence</th>
-                    <th scope="col" class="text-center">People</th>
-                    <th scope="col" class="text-center">Reports</th>
-                    <th scope="col" class="text-right">Action</th>
+                    <th scope="col">{{ __('Case Number') }}</th>
+                    <th scope="col">{{ __('Title') }}</th>
+                    <th scope="col">{{ __('Status') }}</th>
+                    <th scope="col" class="text-center">{{ __('Assignments') }}</th>
+                    <th scope="col" class="text-center">{{ __('Activities') }}</th>
+                    <th scope="col" class="text-center">{{ __('Evidence') }}</th>
+                    <th scope="col" class="text-center">{{ __('People') }}</th>
+                    <th scope="col" class="text-center">{{ __('Reports') }}</th>
+                    <th scope="col" class="text-right">{{ __('Action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@
                         <td class="text-right">
                             <a href="{{ route('cases.show', $case) }}" class="btn btn--outline btn--sm">
                                 @include('partials.icon', ['name' => 'view'])
-                                View Case
+                                {{ __('View Case') }}
                             </a>
                         </td>
                     </tr>
@@ -84,8 +84,8 @@
                     <tr>
                         <td colspan="9">
                             @include('partials.empty-state', [
-                                'title' => 'No cases have been created yet.',
-                                'message' => 'Approve a complaint and convert it into a case.',
+                                'title' => __('No cases have been created yet.'),
+                                'message' => __('Approve a complaint and convert it into a case.'),
                             ])
                         </td>
                     </tr>

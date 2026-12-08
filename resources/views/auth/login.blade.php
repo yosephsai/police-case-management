@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Staff Login')
+@section('title', __('Staff Login'))
 
 @section('content')
 
@@ -25,7 +25,7 @@
     <div class="form-field">
         <label class="form-label" for="password">{{ __('Password') }} <span class="required">*</span></label>
         <input id="password" type="password" name="password" class="input input--lg"
-               autocomplete="current-password" placeholder="Enter your password" required>
+               autocomplete="current-password" placeholder="{{ __('Enter your password') }}" required>
         @include('partials.field-error', ['field' => 'password'])
     </div>
 
@@ -46,7 +46,7 @@
 
 <div class="auth-security-note">
     @include('partials.icon', ['name' => 'info'])
-    <span>Authorized staff only. This demonstration contains fictional records and is not an official system.</span>
+    <span>{{ __('Authorized staff only. This demonstration contains fictional records and is not an official system.') }}</span>
 </div>
 
 @endsection
