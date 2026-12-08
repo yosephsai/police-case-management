@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StaffController extends Controller
@@ -31,6 +33,12 @@ class StaffController extends Controller
             'role' => ['required', Rule::in(array_keys(User::roleOptions()))],
         ]);
 
+        if ($validated['role'] === 'admin' && ! $this->canManageAdmins()) {
+            return back()->withInput()->withErrors([
+                'role' => 'Only an administrator can create administrator accounts.',
+            ]);
+        }
+
         $member = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -53,6 +61,8 @@ class StaffController extends Controller
 
     public function edit(User $staff)
     {
+        abort_unless($this->canEdit($staff), 403);
+
         return view('staff.edit', [
             'staff' => $staff,
             'roles' => User::roleOptions(),
@@ -61,12 +71,26 @@ class StaffController extends Controller
 
     public function update(Request $request, User $staff)
     {
+        abort_unless($this->canEdit($staff), 403);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email,' . $staff->id],
             'role' => ['required', Rule::in(array_keys(User::roleOptions()))],
             'password' => ['nullable', 'min:8'],
         ]);
+
+        if ($staff->id === auth()->id() && $validated['role'] !== $staff->role) {
+            return back()->withErrors([
+                'role' => 'You cannot change your own role.',
+            ]);
+        }
+
+        if ($validated['role'] === 'admin' && $staff->role !== 'admin' && ! $this->canManageAdmins()) {
+            return back()->withErrors([
+                'role' => 'Only an administrator can grant the administrator role.',
+            ]);
+        }
 
         if ($this->isLastActiveAdmin($staff) && $validated['role'] !== 'admin') {
             return back()->withErrors([
@@ -78,11 +102,18 @@ class StaffController extends Controller
         $staff->email = $validated['email'];
         $staff->role = $validated['role'];
 
-        if (! empty($validated['password'])) {
+        $passwordChanged = ! empty($validated['password']);
+
+        if ($passwordChanged) {
             $staff->password = Hash::make($validated['password']);
+            $staff->remember_token = Str::random(60);
         }
 
         $staff->save();
+
+        if ($passwordChanged && $staff->id !== auth()->id()) {
+            $this->endSessionsFor($staff);
+        }
 
         AuditLog::create([
             'user_id' => auth()->id(),
@@ -98,6 +129,8 @@ class StaffController extends Controller
 
     public function toggle(User $staff)
     {
+        abort_unless($this->canEdit($staff), 403);
+
         if ($staff->id === auth()->id()) {
             return back()->withErrors([
                 'staff' => 'You cannot deactivate your own account.',
@@ -113,6 +146,10 @@ class StaffController extends Controller
         $staff->is_active = ! $staff->is_active;
         $staff->save();
 
+        if (! $staff->is_active) {
+            $this->endSessionsFor($staff);
+        }
+
         AuditLog::create([
             'user_id' => auth()->id(),
             'action' => $staff->is_active ? 'staff.activated' : 'staff.deactivated',
@@ -127,6 +164,8 @@ class StaffController extends Controller
 
     public function destroy(User $staff)
     {
+        abort_unless($this->canEdit($staff), 403);
+
         if ($staff->id === auth()->id()) {
             return back()->withErrors([
                 'staff' => 'You cannot delete your own account.',
@@ -136,6 +175,12 @@ class StaffController extends Controller
         if ($this->isLastActiveAdmin($staff)) {
             return back()->withErrors([
                 'staff' => 'The last active administrator cannot be deleted.',
+            ]);
+        }
+
+        if ($this->hasRecordedActivity($staff)) {
+            return back()->withErrors([
+                'staff' => $staff->name . ' has recorded activity and cannot be deleted. Deactivate the account instead so the records stay traceable.',
             ]);
         }
 
@@ -153,6 +198,46 @@ class StaffController extends Controller
 
         return redirect()->route('staff.index')
             ->with('success', 'Staff account deleted successfully.');
+    }
+
+    /**
+     * Holders of manage-staff who are not permission managers must not be able
+     * to touch administrator accounts; otherwise manage-staff could be used to
+     * gain the non-delegatable manage-permissions capability.
+     */
+    private function canManageAdmins(): bool
+    {
+        return auth()->user()->hasPermission('manage-permissions');
+    }
+
+    private function canEdit(User $staff): bool
+    {
+        return $staff->role !== 'admin' || $this->canManageAdmins();
+    }
+
+    /**
+     * A user who has authored workflow records or audit entries must be kept so
+     * that those records remain attributable (foreign keys also restrict this).
+     */
+    private function hasRecordedActivity(User $staff): bool
+    {
+        return $staff->auditLogs()->exists()
+            || $staff->caseAssignments()->exists()
+            || $staff->investigationActivities()->exists()
+            || $staff->evidences()->exists()
+            || $staff->evidenceHistories()->exists()
+            || $staff->complaintReviews()->exists()
+            || DB::table('investigation_reports')->where('submitted_by', $staff->id)->exists()
+            || DB::table('complaints')->where('registered_by', $staff->id)->exists();
+    }
+
+    private function endSessionsFor(User $staff): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $staff->id)
+                ->delete();
+        }
     }
 
     private function isLastActiveAdmin(User $staff): bool
