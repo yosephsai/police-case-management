@@ -16,7 +16,9 @@ class ReportExportController extends Controller
     {
         $this->recordAudit('reports.complaints_exported', 'Complaints report exported as CSV.');
 
-        return response()->streamDownload(function () {
+        $user = auth()->user();
+
+        return response()->streamDownload(function () use ($user) {
             $handle = fopen('php://output', 'w');
 
             fputcsv($handle, [
@@ -29,7 +31,7 @@ class ReportExportController extends Controller
                 'Created At',
             ]);
 
-            Complaint::query()->orderBy('id')->chunk(500, function ($complaints) use ($handle) {
+            Complaint::query()->visibleTo($user)->orderBy('id')->chunk(500, function ($complaints) use ($handle) {
                 foreach ($complaints as $complaint) {
                     fputcsv($handle, [
                         $complaint->complaint_number,
@@ -51,7 +53,9 @@ class ReportExportController extends Controller
     {
         $this->recordAudit('reports.cases_exported', 'Cases report exported as CSV.');
 
-        return response()->streamDownload(function () {
+        $user = auth()->user();
+
+        return response()->streamDownload(function () use ($user) {
             $handle = fopen('php://output', 'w');
 
             fputcsv($handle, [
@@ -65,6 +69,7 @@ class ReportExportController extends Controller
             ]);
 
             PoliceCase::query()
+                ->visibleTo($user)
                 ->with(['complaint', 'assignments.user'])
                 ->orderBy('id')
                 ->chunk(500, function ($cases) use ($handle) {
@@ -91,27 +96,31 @@ class ReportExportController extends Controller
     {
         $this->recordAudit('reports.summary_viewed', 'Printable administrative summary viewed.');
 
-        $complaintStatuses = Complaint::query()
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $caseStatuses = PoliceCase::query()
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        // Exports and summaries follow the same record visibility as the lists
+        // (D-015), so a delegated view-reports capability cannot leak records.
+        $user = auth()->user();
+        $complaints = fn () => Complaint::query()->visibleTo($user);
+        $cases = fn () => PoliceCase::query()->visibleTo($user);
 
         return view('reports.summary', [
-            'complaintStatuses' => $complaintStatuses,
-            'caseStatuses' => $caseStatuses,
+            'complaintStatuses' => $complaints()
+                ->selectRaw('status, count(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status'),
+            'caseStatuses' => $cases()
+                ->selectRaw('status, count(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status'),
             'totals' => [
-                'complaints' => Complaint::count(),
-                'cases' => PoliceCase::count(),
-                'evidences' => Evidence::count(),
+                'complaints' => $complaints()->count(),
+                'cases' => $cases()->count(),
+                'evidences' => Evidence::whereIn('case_id', $cases()->select('id'))->count(),
                 'staff' => User::count(),
             ],
-            'pendingReports' => InvestigationReport::where('review_status', 'pending')->count(),
-            'recentCases' => PoliceCase::with('complaint')->latest()->limit(10)->get(),
+            'pendingReports' => InvestigationReport::where('review_status', 'pending')
+                ->whereIn('case_id', $cases()->select('id'))
+                ->count(),
+            'recentCases' => $cases()->with('complaint')->latest()->limit(10)->get(),
         ]);
     }
 

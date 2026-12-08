@@ -73,4 +73,26 @@ class ReportExportTest extends TestCase
             ->get(route('reports.complaints'))
             ->assertForbidden();
     }
+
+    public function test_exports_only_include_records_a_delegated_user_can_see(): void
+    {
+        $investigator = User::factory()->create(['role' => 'investigator']);
+        \App\Models\UserPermissionOverride::create([
+            'user_id' => $investigator->id,
+            'permission' => 'view-reports',
+            'allowed' => true,
+        ]);
+        $this->makeCase();
+
+        $cases = $this->actingAs($investigator)->get(route('reports.cases'));
+        $cases->assertOk();
+        $this->assertStringNotContainsString('CASE-20261124-EXP1', $cases->streamedContent());
+
+        $complaints = $this->actingAs($investigator)->get(route('reports.complaints'));
+        $this->assertStringNotContainsString('CMP-20261124-EXP1', $complaints->streamedContent());
+
+        $this->actingAs($investigator)->get(route('reports.summary'))
+            ->assertOk()
+            ->assertDontSee('CASE-20261124-EXP1');
+    }
 }
